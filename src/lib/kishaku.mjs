@@ -87,3 +87,12 @@ export function spoonText(ml) {
   const f = formatAmount(ml / 5, '小さじ');
   return `${f.approx ? '約' : ''}${f.text}`;
 }
+
+/**
+ * ボトルに貼る表示（次亜塩素酸ナトリウムの薄め方・#207）の文：作った濃度と、できあがり・漂白剤の量。
+ * pct は作りたい濃度（％）、res は dilute の答え（画面の答えと同じ数字にする）
+ */
+export const bottleTag = (pct, res) => ({
+  pct: `次亜塩素酸ナトリウム ${fmt(pct, 3).replace(/,/g, '')}％`,
+  made: `できあがり ${volumeText(res.total)}（漂白剤 ${volumeText(res.concentrate)}＋水）`,
+});

@@ -52,6 +52,31 @@ const HY = {
 <p>濃度が下がった漂白剤を${HYOHAKU_SRC}％のつもりで使うと、薄くなります。濃度が4％に下がったものに水1Lで${Z_USES.hyohaku}を入れると、できる液は約${fmt(HY_C.weak, 3)}％です。0.05％にするには、濃度の欄を4にして約${HY_C.weakNeed}です。</p>
 <p>水の量とできあがりの量は、少しちがいます。水1Lに${Z_USES.hyohaku}を入れると約${volumeText(ZH.total)}になるので、できあがり1Lで作るときの漂白剤は約${HY_C.total1l}です。</p>`,
 };
+// ボトルに貼る表示（#207）：答えが出ると「表示を印刷する」がメモの段のいちばん前に出る。押すと札8枚（2列×4段）だけを A4 1枚に。
+// 札の濃度とできあがりの量は、答えのたびに src/client/kishaku.js が bottleTag で入れる。作った日は手で書く（使うたびに作るので日付は入れない）
+// 印刷の形は清掃の作業時間（#197・seisou-jikan.mjs）と同じ。このページだけの CSS（site.css に書くと全ページに残る）
+const TAG = `<div class="hl-tag"><p class="hl-top">消毒液 <span class="hl-big">飲めません</span></p><p class="hl-pct">次亜塩素酸ナトリウム 0.02％</p><p class="hl-made">できあがり —</p><p class="hl-day">作った日<span class="hl-blank"></span>月<span class="hl-blank"></span>日<span class="hl-blank"></span>時</p><p class="hl-site">サクッと計算</p></div>`;
+export const HL_SHEET = `<div class="hl-sheet" aria-hidden="true">${TAG.repeat(8)}</div>`;
+export const HL_PRINT = '<button type="button" class="tool-btn" id="hl-print" hidden>表示を印刷する</button>';
+export const HL_CSS = [
+  '.cm-add:has(#hl-print:not([hidden])){grid-template-columns:repeat(3,1fr)}', // 画面：「表示を印刷する」が出たら段を3つに
+  '.hl-sheet{display:none}', // 画面：札は印刷のときだけ
+  '@media print{@page{size:A4;margin:12mm}',
+  '.site-header,.site-footer,.crumbs,.pc-right,.pc-left>:not(.calc),main>:not(.pc-left):not(.calc),.calc>:not(.hl-sheet),.calc::before{display:none!important}',
+  'main.wrap{max-width:none;padding:0}',
+  '.calc{margin:0;padding:0;border:0;background:none}',
+  'html,body{background:#fff!important}', // 方眼の地を紙に出さない
+  // 2列×4段。切り取りの細い点線（札の右と下、紙の上と左）。白黒で読める
+  '.hl-sheet{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:66mm;border-top:.2mm dashed #000;border-left:.2mm dashed #000;color:#000}',
+  '.hl-tag{position:relative;display:flex;flex-direction:column;justify-content:center;gap:2.5mm;padding:5mm 6mm;border-right:.2mm dashed #000;border-bottom:.2mm dashed #000;break-inside:avoid}',
+  '.hl-tag p{margin:0;line-height:1.3;font-size:12pt}',
+  '.hl-top{font-size:14pt!important}',
+  '.hl-big{font-size:26pt;font-weight:700;letter-spacing:.05em}',
+  '.hl-blank{display:inline-block;width:11mm;border-bottom:.3mm solid #000;margin:0 1mm}',
+  '.hl-day{margin-top:2mm!important}',
+  '.hl-site{position:absolute;right:4mm;bottom:3mm;font-size:7pt!important}}',
+].join('');
+
 const Z_EKIHI = {
   stair: stair(zBox('水', '1L'), { b: '÷499', small: '500倍' }, zBox('原液', Z_USES.ekihi, true), ['原液の量 ＝ 水の量 ÷（倍率 − 1）', '原液の量 ＝ できあがりの量 ÷ 倍率', `例：500倍で水1Lなら、1,000 ÷ 499 で原液約${Z_USES.ekihi}です。`]),
   band: band({ head: `水1L ＋ 原液${Z_USES.ekihi}`, parts: [{ w: 2, kind: 'off', text: '' }, { w: 98, text: '水 1,000ml' }], ruler: [[0, `原液 ${Z_USES.ekihi}`, true], [100, `約${volumeText(ZE.total)}`]], ans: `原液1：水499 → <b>500倍</b>`, label: `水1Lと原液${Z_USES.ekihi}を合わせた帯の図。500倍に薄める` }),
@@ -135,6 +160,9 @@ ${src([
       '塩素系漂白剤（次亜塩素酸ナトリウム約6％）で、0.02〜0.1％の消毒液を作るときの漂白剤と水の量を計算します。水1Lで0.05％なら漂白剤8.4ml、0.1％なら17mlです。水の量やできあがりの量から計算できます。',
     lead: 'ハイターで作る消毒液の量を計算します。',
     ld: '塩素系漂白剤（次亜塩素酸ナトリウム）の濃度と作りたい濃度から、漂白剤と水の量を出す計算ツール。',
+    first: HL_PRINT,
+    sheet: HL_SHEET,
+    css: HL_CSS,
     calc: `<div class="calc" id="calc" data-how="pct" data-conc="漂白剤" data-label="pct" data-cap="${HYOHAKU_CAP}" data-cap-name="ハイターのキャップ" data-spoon="0" data-empty="作りたい濃度をえらんでください">
   ${head('l-target', '作りたい濃度')}
   <div class="field" id="f-tiles">
@@ -316,7 +344,7 @@ export default function render() {
 <h1${tool.name.length > 12 ? ' class="is-long"' : ''}>${tool.name}</h1>
 <p class="lead">${p.lead}</p>
 
-${p.calc.replace(/<\/div>$/, `  ${memoHtml(tool)}\n</div>`)}
+${p.calc.replace(/<\/div>$/, `  ${memoHtml(tool, true, p.first || '')}${p.sheet || ''}\n</div>`)}
 
 ${section('formula', '計算のしかた', `${p.zukai}${p.how || ''}`)}
 
@@ -339,6 +367,7 @@ ${relatedHtml(tool)}
       theme: themeOf(tool),
       ogImage: `/og/${tool.slug}.png`,
       scripts: ['kishaku.js'],
+      css: p.css,
       body,
     });
     return { path, html, sitemap: true, updated: tool.updated };
