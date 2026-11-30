@@ -18,6 +18,7 @@ export const HYOHAKU_CAUTIONS = [
   'スプレーで吹きかけない',
   '換気をする',
   '薄めた液は使うたびに作り、使い切る',
+  '入れた容器に、消毒液で飲めないことを書いておく',
 ];
 
 export const HYOHAKU_AMOUNT_SOURCES = [
@@ -27,6 +28,7 @@ export const HYOHAKU_AMOUNT_SOURCES = [
 export const HYOHAKU_CAUTION_SOURCES = [
   ['厚生労働省', 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/syoudoku_00001.html'],
   ['花王', 'https://www.kao.com/jp/qa/detail/18916/'],
+  ['宮城県', 'https://www.pref.miyagi.jp/documents/3619/378518.pdf'], // 容器に飲めないことを表示する（2026-11-18 確かめた）
 ];
 
 /** 水 water（ml）に入れる漂白剤の量（ml）。漂白剤は HYOHAKU_SRC ％ */

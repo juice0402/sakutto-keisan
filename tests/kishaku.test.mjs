@@ -227,3 +227,24 @@ test('ボトルに貼る表示（#207）：札とボタンは /hyohakuzai/ だ�
   const kh = Array.isArray(k) ? k.map((x) => x.html).join('') : k.html;
   assert.ok(!kh.includes('hl-print') && !kh.includes('hl-tag'), '/kishaku/');
 });
+
+test('使うときの注意（#210）：注意の行と出典がぜんぶ /hyohakuzai/ に出る・容器の表示は札の「飲めません」と合う', async () => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  setInlineScripts(Object.fromEntries(readdirSync(join(here, '../src/client')).filter((f) => f.endsWith('.js')).map((f) => [f, '/* */'])));
+  const { HYOHAKU_CAUTIONS, HYOHAKU_CAUTION_SOURCES } = await import('../src/data/hyohakuzai.mjs');
+  const pages = (await import('../src/pages/kishaku-uses.mjs')).default();
+  const h = pages.find((p) => p.path === '/hyohakuzai/').html;
+  const sec = h.match(/id="caution"[\s\S]*?<\/ul>\s*<p class="note">出典：(.*?)<\/p>/);
+  assert.ok(sec, '使うときの注意の節');
+  const items = sec[0].match(/<li>[^<]*<\/li>/g) || [];
+  assert.equal(items.length, HYOHAKU_CAUTIONS.length);
+  assert.equal(HYOHAKU_CAUTIONS.length, 6);
+  for (const c of HYOHAKU_CAUTIONS) assert.ok(items.includes(`<li>${c}</li>`), c);
+  const links = sec[1].match(/<a href="[^"]+">[^<]+<\/a>/g) || [];
+  assert.equal(links.length, HYOHAKU_CAUTION_SOURCES.length);
+  assert.equal(HYOHAKU_CAUTION_SOURCES.length, 3);
+  assert.ok(sec[1].includes('<a href="https://www.pref.miyagi.jp/documents/3619/378518.pdf">宮城県</a>'));
+  // 容器に書く注意と、ボトルに貼る札（#207）の大きな字は同じ「飲めない」
+  assert.ok(HYOHAKU_CAUTIONS.some((c) => c.includes('容器') && c.includes('飲めない')));
+  assert.match(h, /<span class="hl-big">飲めません<\/span>/);
+});

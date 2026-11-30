@@ -476,7 +476,7 @@ export const TOOLS = [
     parent: 'kishaku',
     short: 'ハイターで0.02％・0.1％の消毒液を作る量',
     published: true,
-    updated: '2026-10-31',
+    updated: '2026-12-01',
     related: ['kishaku', 'mentsuyu', 'genba', 'ekihi'],
     next: [['genba', '現場ごとの薄め方を、手帳に残す'], ['kishaku', 'ほかの洗剤も、何倍かで薄める']],
   },
