@@ -211,12 +211,12 @@ export const MEMO = {
   },
   'watch-furusato': {
     do: [
-      '本文に書かれた出典のページを開いて、src/data/furusato.mjs の数字（控除・税率・基準）や、ページの手続き・期限の文（src/pages/furusato.mjs・furusato-tetsuzuki.mjs・furusato-seido.mjs）に関わる変更かを確かめる',
+      '本文に書かれた出典のページを開いて、src/data/furusato.mjs の数字（控除・税率・基準）や、ページの手続き・期限の文（src/pages/furusato.mjs・furusato-tetsuzuki.mjs・furusato-seido.mjs・furusato-hikkoshi.mjs）に関わる変更かを確かめる',
       '関わらない変更（文の書きかえ・お知らせが増えただけ）なら、その出典の checked を今日にするだけ',
       '関わる変更なら、確かめた数字と文を直し、テストの期待値も出典で確かめた数字に合わせる',
     ],
     done: DONE,
-    rules: [NO_GUESS(FURUSATO), NO_COPY, `変えてよいのは src/data/furusato.mjs・src/pages/furusato.mjs・furusato-tetsuzuki.mjs・furusato-seido.mjs・tests/furusato.test.mjs・tests/furusato-tetsuzuki.test.mjs だけ。${LIB}`],
+    rules: [NO_GUESS(FURUSATO), NO_COPY, `変えてよいのは src/data/furusato.mjs・src/pages/furusato.mjs・furusato-tetsuzuki.mjs・furusato-seido.mjs・furusato-hikkoshi.mjs・tests/furusato.test.mjs・tests/furusato-tetsuzuki.test.mjs・tests/furusato-hikkoshi.test.mjs だけ。${LIB}`],
     unsure: UNSURE,
     read: 'CLAUDE.md の「文章の決まり」・docs/furusato.md の「コーナーのページ」・docs/shikumi.md の「公式のページの見張り（watch.yml）」',
     merge: MERGE_YES,

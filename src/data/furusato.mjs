@@ -114,5 +114,9 @@ export const FURUSATO_TETSUZUKI_SOURCES = [
   { name: '長岡市「ワンストップ特例申請書」', url: 'https://www.city.nagaoka.niigata.jp/furusato/assets/pdf/onestop-01a-240403.pdf', checked: '2026-11-27', what: '申請書に書くこと・変更の届出' },
   { name: '佐野市「佐野市へふるさと納税された方へ（引越し等で変更が生じた場合）」', url: 'https://www.city.sano.lg.jp/soshikiichiran/sougou/seisakuchoseika/gyomuannai/2/sanoshifurusatonouzeisita/23599.html', checked: '2026-11-27', what: '1月2日より後の引っ越し' },
   { name: '函館市「年末年始のふるさと納税について」', url: 'https://www.city.hakodate.hokkaido.jp/assets/files/hometown-tax/20251209_nenmatsunenshi.pdf', checked: '2026-11-27', what: '年内の入金・年末の申請書' },
+  { name: '総務省「個人住民税」', url: 'https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/149767_03.html', checked: '2026-12-01', what: '1月1日に住所のある市町村がかける' },
+  { name: '横浜市「ワンストップ特例の申請後に住所が変わった場合」', url: 'https://www.city.yokohama.lg.jp/faq/kukyoku/seisaku/seisaku-zaigen/20211022100939956.html', checked: '2026-12-01', what: '翌年1月1日までの変更・1月10日まで・確定申告のとき' },
+  { name: '川崎市「ワンストップ特例制度のご案内」', url: 'https://www.city.kawasaki.jp/230/cmsfiles/contents/0000017/17235/010510chirashi.pdf', checked: '2026-12-01', what: '申告特例申請事項変更届出書・出す先' },
+  { name: '北九州市「ワンストップ特例申請書の書き方」', url: 'https://www.city.kitakyushu.lg.jp/files/000949621.pdf', checked: '2026-12-01', what: '1月1日の住所を書く・届け出がないと使えない' },
   { name: '国税庁「No.2020 確定申告」', url: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2020.htm', checked: '2026-11-27', what: '確定申告の期間' },
 ];

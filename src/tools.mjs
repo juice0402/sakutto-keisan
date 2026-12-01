@@ -746,7 +746,7 @@ export const TOOLS = [
     short: '出す申請書の数と、添えるコピー・期限',
     published: true,
     updated: '2026-10-29',
-    related: ['furusato-shimekiri', 'furusato-memo', 'furusato', 'furusato-jougen'],
+    related: ['furusato-shimekiri', 'furusato-memo', 'furusato-hikkoshi', 'furusato', 'furusato-jougen'],
     next: [['furusato-shimekiri', '申請書の期限まで、あと何日か出す'], ['furusato-memo', '寄付の記録と、自治体の数をつける']],
   },
   {
@@ -759,7 +759,7 @@ export const TOOLS = [
     short: '年内の寄付と申請書の期限まで、あと何日か',
     published: true,
     updated: '2026-10-29',
-    related: ['furusato-onestop', 'furusato-memo', 'furusato', 'nissu'],
+    related: ['furusato-onestop', 'furusato-memo', 'furusato-hikkoshi', 'furusato', 'nissu'],
     next: [['furusato-onestop', '出す申請書の数と、添えるコピーを確かめる'], ['furusato-memo', '寄付の記録と、残りの枠をつける']],
   },
   {
@@ -774,6 +774,20 @@ export const TOOLS = [
     updated: '2026-10-31',
     related: ['furusato', 'furusato-shimekiri', 'furusato-onestop', 'furusato-memo'],
     next: [['furusato', '今年の上限の目安を出す'], ['furusato-shimekiri', '年内の寄付と申請書の期限を確かめる']],
+  },
+  // 12/1：引っ越し（10/23 の検索候補の調べ「ふるさと納税 引っ越し」「住所変更」）
+  {
+    slug: 'furusato-hikkoshi',
+    path: '/furusato/hikkoshi/',
+    name: 'ふるさと納税で引っ越したら',
+    ogTitle: 'ふるさと納税で\n引っ越したら',
+    more: true,
+    category: 'furusato',
+    short: '住民税が減る市区町村と、住所変更の届け出',
+    published: true,
+    updated: '2026-12-01',
+    related: ['furusato-onestop', 'furusato-shimekiri', 'furusato-memo', 'furusato'],
+    next: [['furusato-onestop', '出す申請書の数と、添えるコピーを確かめる'], ['furusato-shimekiri', '年内の寄付と申請書の期限を確かめる']],
   },
   // 第3弾（10/22）：返礼品。楽天市場の商品検索APIでビルドのときに取る。キーが入って HENREIHIN_LIVE にするまでは公開しない
   {
