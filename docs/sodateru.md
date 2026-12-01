@@ -386,8 +386,8 @@
 ### [ ] 洗濯洗剤の量：早見表を印刷用のPDFにする
 - やること：/sentaku-senzai/ の「水の量ごとの洗剤の量」の表を、ほかの貼れる早見表（割引・希釈・消毒液）と同じ形の A4 1枚の PDF にし、ページの表の上に「印刷用のPDF」のリンクを1行足す（洗濯機のそばに貼る紙）
   - src/prints.mjs の `PRINTS` に `senzai`（題「洗剤の量の早見表」・path /sentaku-senzai/・yearly false）を足す。HTML の関数は `waribikiHtml`・`kishakuHtml` と同じ形（明朝の題・細い罫線・右下のすみにサイト名と QR の印）。`printHtml` に1行
-  - 中身：ページの表（SENZAI の洗剤 × 水30・45・55・65L の mL）。下に「単位は mL です。」と、ページの表の下の文と同じ中身の1行（アタックZEROは花王の水量ごとの表の量、ほかはボトルの表示の割合で出した量。ドラム式・すすぎ1回はボトルの表示を優先）と、メーカーの名前（SENZAI の maker を重ねずに並べる）の出典の1行
-  - 表の数字はページと同じ定数から作る：sentaku-senzai.mjs の QUICK_WATER を src/lib/senzai.mjs に移して export し、ページと prints.mjs の両方から読む（割引の `QUICK_PRICES` が src/lib/waribiki.mjs にあるのと同じ形）。1マスの量は、src/lib/senzai.mjs に洗剤1つと水の量から量を出す小さな関数（ページの `one()` と同じ引数で `senzai()` を呼ぶもの。名前は `senzaiOf` など、ほかのファイルと重ならないもの）を置き、ページの `one()` と prints.mjs の両方から使う
+  - 中身：ページの表（SENZAI の洗剤 × 水30・45・55・65L の mL）。下に「単位は mL です。」と、ページの表の下の文と同じ中身の1行（アタックZEROは花王の水量ごとの表の量、ほかはボトルの表示の割合で出した量。ドラム式・すすぎ1回はボトルの表示を優先）と、出典の1行（SENZAI の洗剤ごとにメーカーの名前と url を「https://」を外して並べ、最後に「2026年10月28日に確かめた」のように SENZAI_CHECKED から確認日。手で打ちこまない）
+  - 表の数字はページと同じ定数から作る：sentaku-senzai.mjs の QUICK_WATER を、すでにある src/lib/senzai.mjs に足して export し、ページと prints.mjs の両方から読む（割引の `QUICK_PRICES` が src/lib/waribiki.mjs にあるのと同じ形）。1マスの量は、すでにある src/lib/senzai.mjs に洗剤1つと水の量から量を出す小さな関数（ページの `one()` と同じ引数で `senzai()` を呼ぶもの。名前は `senzaiOf` など、ほかのファイルと重ならないもの）を置き、ページの `one()` と prints.mjs の両方から使う
   - `python3 scripts/make-prints.py` で public/print/senzai.pdf と src/data/prints.json を作ってコミット
   - リンクは `printLink('senzai')` を、節 quick の頭（`${BAND}` の前。消毒液のページ kishaku-uses.mjs の `${printLink('hyohakuzai')}${Z_HYOHAKU.band}` と同じ順）に
   - テスト：tests/prints.test.mjs はそのまま通ること（PRINTS に足せば PDF と指紋を見る）。移した定数の早見表の数字は今の tests/senzai.test.mjs のまま通ること
@@ -403,30 +403,18 @@
 ### [ ] 灯油代：18Lが何日もつかの早見表を印刷用のPDFにする
 - やること：/touyu-dai/ の「18Lが何日もつかの早見表」と「ファンヒーターの1時間の灯油」の2つの表を、A4 1枚の PDF にし、早見表の上に「印刷用のPDF」のリンクを1行足す（ファンヒーターのそばに貼る紙）。形は前の項目「洗濯洗剤の量：早見表を印刷用のPDFにする」と同じ
   - src/prints.mjs の `PRINTS` に `touyu`（題「18Lが何日もつかの早見表」・path /touyu-dai/・yearly false）。`printHtml` に1行
-  - 中身：ページの表（1時間の灯油 0.1・0.2・0.3・0.5L × 1日4・8・12時間の日数）と、その下の表（TOUYU_HEATERS の大きさ・強・弱）。下に「1時間の灯油は、説明書の燃料消費量です。」とメーカーの名前（ダイニチ）の出典の1行。灯油の値段は入れない（毎週変わるので紙に残さない。日数は値段で変わらない）
+  - 中身：ページの表（1時間の灯油 0.1・0.2・0.3・0.5L × 1日4・8・12時間の日数）と、その下の表（TOUYU_HEATERS の大きさ・強・弱）。下に「1時間の灯油は、説明書の燃料消費量です。」と、出典の1行（「ダイニチ」と TOUYU_HEATERS の url を重ねずに「https://」を外して並べ、確認日を付ける）。確認日は、TOUYU_HEATERS にその項目がないので、src/data/touyu.mjs の頭の注記の「10/21 にメーカー…のページで確かめた」から `TOUYU_HEATERS_CHECKED = '2026-10-21'` を src/data/touyu.mjs に足して、そこから書く（ページの出典の表示は変えない）。灯油の値段は入れない（毎週変わるので紙に残さない。日数は値段で変わらない）
   - 表の数字はページと同じ定数から作る：touyu-dai.mjs の QUICK_LPH・QUICK_HOURS を src/lib/touyu.mjs に移して export し、ページと prints.mjs の両方から読む。日数は `touyu()` の canDays（ページと同じ）
   - `python3 scripts/make-prints.py` で public/print/touyu.pdf と src/data/prints.json を作ってコミット
-  - リンクは `printLink('touyu')` を、節 days の頭（`${BAND}` の前）に
+  - リンクは `printLink('touyu')` を、src/pages/touyu-dai.mjs の節 days の頭（`${BAND}` の前）に
+  - 変えるファイルは src/prints.mjs・src/lib/touyu.mjs・src/data/touyu.mjs・src/pages/touyu-dai.mjs・public/print/touyu.pdf・src/data/prints.json・テスト・docs/tools.md だけ。src/client/ のファイルは変えない
   - テスト：tests/prints.test.mjs はそのまま通ること。移した定数の早見表の数字は今の tests/touyu.test.mjs のまま通ること。印刷の HTML に値段（「円」）が入っていないこと
   - docs/tools.md の灯油代の節に1行
 - できあがりの条件：`npm run check` が緑。make-prints.py が QR のかさなりで止まらずに PDF を作る。PDF を画像にしたものを PR に（付けられないときは、手元で見た結果を PR の本文に）。/touyu-dai/ に「印刷用のPDF（A4・1枚）」のリンクが出る。check-fold.py が通る
 - 決まったこと：連絡板 C-026 の③（持ち帰る）。灯油代はページのまとまりごとの表示で6番め（202表示）で、検索語「灯油18リットル 何日もつ」は上位20の5番め（11表示）（claude/search-data-sakutto.md の 11/11 の回）。持ち帰れるもの＝印刷用の A4 の PDF・すみにサイト名と QR・数字はサイトのデータから（site-principles の「AIの検索の答えに負けない作り」「絵と画像」）
-- 迷ったら：2つの表が A4 1枚に収まらないときは行の高さを小さくする（表を減らさない・字は3mm より小さくしない）。それでも入らなければファンヒーターの表を右の列に並べる。ダイニチの型番は表のとおり書く（ほかのメーカーを足さない）。定数の名前は `TOUYU_QUICK_LPH`・`TOUYU_QUICK_HOURS` のように頭をつける（src/client からは import しない）。開いている #173（冬の家電・matsu）は src/data/denki.mjs などで、このファイルとは重ならない。灯油代の「つづけて使う」の PR が先に入っていても、さわるのは src/client/touyu.js で、この項目はさわらない
+- 迷ったら：2つの表が A4 1枚に収まらないときは行の高さを小さくする（表を減らさない・字は3mm より小さくしない）。それでも入らなければファンヒーターの表を右の列に並べる。ダイニチの型番は表のとおり書く（ほかのメーカーを足さない）。定数の名前は `TOUYU_QUICK_LPH`・`TOUYU_QUICK_HOURS` のように頭をつける（src/client からは import しない）。開いている #173（冬の家電・matsu）は src/data/denki.mjs などで、このファイルとは重ならない
 - 読むファイル：src/prints.mjs・scripts/make-prints.py（頭の注記）・src/pages/touyu-dai.mjs・src/lib/touyu.mjs・src/data/touyu.mjs（TOUYU_HEATERS）・tests/prints.test.mjs・tests/touyu.test.mjs・前の項目の PR で足した印刷の形・docs/tools.md の灯油代の節
-- 順番：「洗濯洗剤の量：早見表を印刷用のPDFにする」のあと（同じ src/prints.mjs・src/data/prints.json をさわるため）
+- 順番：「洗濯洗剤の量：早見表を印刷用のPDFにする」（同じ src/prints.mjs・src/data/prints.json）と「灯油代のつづけて使う：1日に使う時間を電気代の計算へ」（同じ docs/tools.md の灯油代の節）の両方のあと
 - マージ：する
 - 足した：育てる山の補充（自動・2026-12-01）
 
-### [ ] 次亜塩素酸ナトリウムの薄め方：安全衛生の便利帳の「まぜると危ない？」へ1行
-- やること：/hyohakuzai/ の本文の「使うときの注意」の節（id caution）の、出典の行のすぐ下に1行「どの洗剤どうしをまぜると危ないかは、同じ運営者の安全衛生の便利帳の<a href="https://anzen-benricho.com/kagaku/mazenai/">この2つの洗剤、まぜると危ない？</a>で、2つの洗剤の種類をえらんで確かめられます。」を足す
-  - 書く場所は src/pages/kishaku-uses.mjs の hyohakuzai の節 caution（データの HYOHAKU_CAUTIONS には足さない。印刷の札と表はそのまま）。URL は定数にする（src/pages/seisou-jikan.mjs の `const ANZEN = 'https://anzen-benricho.com';` と同じ形）
-  - テスト：ビルドした /hyohakuzai/ にこのリンクが1つだけあり、/kishaku/ やほかの使いみち別のページにはないこと（今の希釈率のテストのファイルに足す）
-  - tools.mjs の hyohakuzai の updated を作った日に。docs/tools.md の希釈率の使いみち別の行に1行
-  - PR 本文に「連絡板 C-016 の⑥（サイト同士で送り合う）の1つ。マージのときに司令塔に知らせる」と1行
-- できあがりの条件：`npm run check` が緑。PR の出典・外部リンクの点検（check-links）で https://anzen-benricho.com/kagaku/mazenai/ が通る。/hyohakuzai/ の「使うときの注意」の出典の下に1行が出る（スクショ：スマホ 390px）
-- 決まったこと：site-principles の「楽しさで、わざわざ来てもらう」の入口「サイト同士で送り合う：中身が合うサイトどうしで、ページの中から自然に紹介する」（fanza は入らない）。前例は清掃の作業時間から安全衛生の便利帳への1行（PR #108・claude/sakutto-handoff.md の「11/2 に公開済み」）と、そのページの「同じ運営者の安全衛生の便利帳」の言い方（src/pages/seisou-jikan.mjs）。⑥の案が決まったら司令塔に知らせる（連絡板 C-016）。安全衛生の便利帳の CLAUDE.md に「清掃の安全の決まり（脚立・洗剤をまぜない）は安全のコーナーに、道具と段取りは清掃のコーナーに書いて、おたがいにリンクする。サクッと計算と同じ計算は作らない」。/kagaku/mazenai/（h1「この2つの洗剤、まぜると危ない？」）は2つの洗剤の種類をえらぶと危ないかが出る判定のページ（juice0402/anzen-benricho の src/data/kihon/mazenai.mjs。11/30 のコミット b2cb8e2 で src/data/kihon/index.mjs の KIHON に入っている）。/hyohakuzai/ には計算の下の1行「手や指に使わず、酸性のものとまぜない」と HYOHAKU_CAUTIONS の「酸性の洗剤などとまぜない」がもうあるので、くわしい組み合わせはあちらにまかせる
-- 迷ったら：リンクは本文のこの1行だけ（計算カード・「つぎに」・「つづけて使う」には入れない。C-027 の「サイトの中だけでつなぐ」は答えのすぐ下の道のこと）。まぜると危ない組み合わせの説明をこのページに書き写さない（あちらの判定の中身を写さない・組み合わせを足さない）。check-links で 404 になったら、juice0402/anzen-benricho の main を `git clone --depth 1` して src/data/kihon/mazenai.mjs の path を確かめ、変わっていればその path に直す。ページがなくなっていたら足さずに止める（night-stopped。「しょーくんに決めてほしいこと」は「つなぐ先を安全衛生の便利帳のどのページにするか」）。403・429 は消えたとは限らないので、そのままでよい。安全衛生の便利帳の側からサクッと計算へのリンクは、このリポジトリの作業ではさわらない
-- 読むファイル：src/pages/kishaku-uses.mjs（hyohakuzai の節 caution「使うときの注意」）・src/pages/seisou-jikan.mjs（ANZEN の書き方）・tests/kishaku.test.mjs・src/tools.mjs（hyohakuzai）・docs/tools.md の希釈率の行
-- 順番：「次亜塩素酸ナトリウムの薄め方：容器に表示する注意と宮城県の出典を足す」のあと（同じページの同じ節をさわるため）
-- マージ：する
-- 足した：育てる山の補充（自動・2026-12-01）
