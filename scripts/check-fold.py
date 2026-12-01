@@ -40,6 +40,7 @@ CASES = {
     'furusato/jougen': (lambda pg: (pg.fill('#shotokuwari', '235500'), pg.click('.tile[data-rate="0.05"]')), '.doc-sum'),
     'furusato/onestop': (lambda pg: pg.fill('#cities', '3'), '.doc-sum'),
     'furusato/shimekiri': (lambda pg: None, '.doc-sum'),
+    'furusato/hikkoshi': (lambda pg: pg.fill('#move', '2026-12-20'), '.doc-table'),
     'furusato/memo': (lambda pg: (pg.fill('#limit', '57000'), pg.fill('#name-0', 'A市'), pg.fill('#amount-0', '10000')), '.doc-sum'),
     'point': (lambda pg: (pg.fill('#total', '30000'), pg.fill('#shops', '5'), pg.click('.tile[data-cap="7000"]')), '.pt-sum'),
     'point/spu': (lambda pg: (pg.fill('#total', '30000'), pg.click('.spu-chk[data-id="card"]'), pg.click('.spu-chk[data-id="mobile"]')), '.pt-sum'),
