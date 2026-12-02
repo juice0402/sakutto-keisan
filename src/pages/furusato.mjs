@@ -11,6 +11,7 @@ import { furusatoLimit, furusatoFromNotice, furusatoIncomeFor, furusatoCouple, f
 import { FURUSATO_YEARS, FURUSATO_SOURCES, FURUSATO_FUUFU_SOURCES } from '../data/furusato.mjs';
 import { fmt } from '../lib/number.mjs';
 import { stair, band, zBox } from '../zukai.mjs';
+import { FURUSATO_CAL_LINKS } from './furusato-calendar.mjs';
 
 const YEAR = 2026; // 寄付の年（1月1日に次の年へ。src/data/furusato.mjs に足してから）
 const CFG = FURUSATO_YEARS[YEAR];
@@ -163,7 +164,8 @@ ${quickTable(false)}
 ${quickTable(true)}
 <p class="note">年収は万円、上限は円です。</p>
 <p>子は扶養している16歳以上の子です。
-「両方」は高校生と大学生が1人ずつです。「—」は住民税の所得割がかからず、控除がない年収です。</p>`,
+「両方」は高校生と大学生が1人ずつです。「—」は住民税の所得割がかからず、控除がない年収です。</p>
+${FURUSATO_CAL_LINKS}`,
 )}
 
 ${section('faq', 'よくある質問', faqHtml(FAQS))}
