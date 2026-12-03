@@ -10,6 +10,8 @@ import { fmt } from '../src/lib/number.mjs';
 import { gakureki } from '../src/lib/gakureki.mjs';
 import { volumeText } from '../src/lib/kishaku.mjs';
 import { hyohakuAmount } from '../src/data/hyohakuzai.mjs';
+import { ENBUN_SPOON_GRAMS } from '../src/lib/enbun.mjs';
+import { KAKE_QUICK, KAKE_TILES } from '../src/lib/kakeritsu.mjs';
 
 const dir = new URL('../public/print/', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('../src/data/prints.json', import.meta.url), 'utf8'));
@@ -90,4 +92,23 @@ test('希釈：ページの早見表と同じ倍率とできあがりの量（�
   assert.match(html, />2倍<\/td><td class="num sans r">250ml<\/td><td class="num sans r">500ml<\/td><td class="num sans r">1L</);
   assert.equal(dilute({ ratio: 100, amount: 1000 }).water, 990);
   assert.match(html, /原液10mlに水990ml/);
+});
+
+test('塩の量：ページの2つの表と同じ（1〜3％の塩の重さ・スプーンの目安）と、出典の名前', () => {
+  const html = printHtml('enbun');
+  const cells = [...html.matchAll(/<td class="num sans r">([^<]*)/g)].map((m) => m[1]);
+  assert.deepEqual(cells, ['2g', '4g', '6g', '5g', '10g', '15g', '10g', '20g', '30g', '20g', '40g', '60g']);
+  assert.equal([...html.matchAll(/<td class="sp">/g)].length, ENBUN_SPOON_GRAMS.length);
+  assert.match(html, />15g<\/td><td class="sp">小さじ2と1\/2</);
+  assert.match(html, />30g<\/td><td class="sp">大さじ1と小さじ2</);
+  assert.match(html, /水は1ml＝1gとしています。/);
+  assert.match(html, /出典：塩事業センター/);
+});
+
+test('掛け率：ページの早見表と同じ上代と5〜8掛け（下代）', () => {
+  const html = printHtml('kakeritsu');
+  const cells = [...html.matchAll(/<td class="num sans r">([^<]*)/g)].map((m) => m[1]);
+  assert.equal(cells.length, KAKE_QUICK.length * KAKE_TILES.length);
+  assert.match(html, />1,980円<\/td><td class="num sans r">990<\/td><td class="num sans r">1,188<\/td><td class="num sans r">1,386<\/td><td class="num sans r">1,584</);
+  assert.match(html, /5掛けで50％、8掛けで20％です。/);
 });
