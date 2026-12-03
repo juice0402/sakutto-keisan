@@ -9,6 +9,11 @@ import { fix } from './number.mjs';
 export const ENBUN_FIELDS = ['base', 'pct', 'salt'];
 export const ENBUN_MAX = 1000000; // 水や食材・塩は1,000kgまで
 
+// 早見表（ページと印刷用のPDFの両方。数字は tests/enbun.test.mjs）：水や食材の重さ × 濃度、塩の重さとスプーンの目安
+export const ENBUN_QUICK_BASE = [200, 500, 1000, 2000];
+export const ENBUN_QUICK_PCT = [1, 2, 3];
+export const ENBUN_SPOON_GRAMS = [1, 2, 3, 5, 6, 9, 10, 12, 15, 18, 20, 30];
+
 /**
  * @param {{base:number|null, pct:number|null, salt:number|null, out:'base'|'pct'|'salt'}} p
  *   base：水や食材の重さ（g）　pct：濃度（％）　salt：塩（g）　out：答えを出す欄（入れていない1つ）
