@@ -418,3 +418,52 @@
 - マージ：する
 - 足した：育てる山の補充（自動・2026-12-01）
 
+### [ ] めんつゆの薄め方：つけつゆの量ごとの早見表を足して、印刷用のPDFにする
+- やること：/mentsuyu/ に「つけつゆの量ごとの、つゆと水」の早見表を1つ足し、その表と今の「濃縮ごとの割合」の表を A4 1枚の PDF にして、早見表の上に「印刷用のPDF」のリンクを1行足す（冷蔵庫に貼る紙）。形はほかの貼れる早見表（割引・希釈・消毒液）と同じ
+  - 新しい表：できあがり（つけつゆ）100・200・300・400・500ml × 2倍・3倍・4倍濃縮の「つゆ◯ml・水◯ml」。数字は src/lib/kishaku.mjs の `dilute({ ratio, amount })` と `volumeText` で作る（手で打たない）。たとえば3倍濃縮の400mlは「つゆ133ml・水267ml」（ページの「使う場面の例」の約133ml・約267mlと同じ）。割合はページの「濃縮ごとの割合」のつけつゆの列（2倍1：1・3倍1：2・4倍1：3）と同じで、かけつゆの量は表に入れない
+  - 置き場所：src/pages/kishaku-uses.mjs の mentsuyu の body の、節 table（濃縮ごとの割合）のすぐ下に新しい節（id は `quick`、見出しは「つけつゆの量ごとの、つゆと水」）。新しい節は表だけ（表の下に文を足さない。すぐ上の節に「割合は『つゆ：水』です。かけつゆや煮物の割合は製品で違うので…」の文がすでにある）
+  - 表の量と倍率は定数にして src/lib/kishaku.mjs に export する（`TSUYU_QUICK_AMOUNTS = [100, 200, 300, 400, 500]`・`TSUYU_QUICK_RATIOS = [2, 3, 4]`）。ページと src/prints.mjs の両方から読む（割引の `QUICK_PRICES` が src/lib/waribiki.mjs にあるのと同じ形。src/client からは import しない）
+  - src/prints.mjs の `PRINTS` に `mentsuyu`（題「めんつゆの早見表」・path /mentsuyu/・yearly false）。`printHtml` に1行。紙の中身は「濃縮ごとの割合」の表と新しい表の2つ、下に「割合は『つゆ：水』です。かけつゆや煮物の割合は製品で違うので、ボトルの表示を見てください。」の1行（ページの文と同じ中身）
+  - `python3 scripts/make-prints.py` で public/print/mentsuyu.pdf と src/data/prints.json を作ってコミット
+  - リンクは `printLink('mentsuyu')` を新しい節の頭に（kishaku-uses.mjs の `${printLink('hyohakuzai')}${Z_HYOHAKU.band}` と同じ置き方）
+  - テスト：新しい表の15マスのうち、3倍400ml＝つゆ133ml・水267ml、2倍100ml＝つゆ50ml・水50ml、4倍500ml＝つゆ125ml・水375ml をテストで確かめる（tests/kishaku.test.mjs）。tests/prints.test.mjs はそのまま通ること
+  - tools.mjs の mentsuyu の updated を作った日に。docs/tools.md の使いみち別のページの行（14行目あたり）に「めんつゆは、つけつゆの量ごとの早見表と印刷用のPDFもある」と短く
+- できあがりの条件：`npm run check` が緑（verify-dist の本文の字数・説明文の点検も）。make-prints.py が QR のかさなりで止まらずに PDF を作る。PDF を画像にしたものを PR に（付けられないときは、手元で見た結果を PR の本文に）。/mentsuyu/ に新しい表と「印刷用のPDF（A4・1枚）」のリンクが出る。check-fold.py が通る（表は1画面めの下なので答えの位置は変わらない）
+- 決まったこと：答えのページに来る理由の③「自分で計算できる・自分の数字が残る（残す・持ち帰る）」を、表示の多い答えのページから順に（連絡板 C-026）。めんつゆはページのまとまりごとの表示で9番め（109表示・claude/search-data-sakutto.md の 11/11 の回）で、上の8番めまでは印刷・つづけて使うが済むか山にある。具体的な数字で調べる人のために役に立つ早見表を置き、表の数字はテストで確かめる（docs/tools.md の「ツールえらびと検索のための本文」・CLAUDE.md の「早見表の数字はテストで確かめる」）。持ち帰れるもの＝印刷用の A4 の PDF・すみにサイト名と QR・数字はサイトのデータから・配るファイルに Canva の素材を入れない（site-principles の「AIの検索の答えに負けない作り」「絵と画像」・claude/sakutto-handoff.md の「貼れる早見表：全部のPDFのすみにサイト名とQR」）
+- 迷ったら：表の量は100〜500mlの5行だけ（1人分の量は書かない。人数の言いかえは「使う場面の例」のとおりレシピの人数換算へ）。表の形は「量」の列のあとに2倍・3倍・4倍の3列で、1マスに「つゆ◯ml 水◯ml」の2行（スマホ 390px で横にはみ出すときは、マスの中を2行にして列はへらさない）。45ml以下でも大さじ・小さじは表に入れない（計算の答えだけ）。題は「めんつゆの早見表」。2つの表が A4 1枚に余るときは行の高さを大きくして見やすくする（行を足さない）。同じ kishaku-uses.mjs の hyohakuzai と ekihi のところは変えない。新しい節は字数を満たすための書き足しにしない（表だけ。本文の文は変えない）
+- 読むファイル：src/pages/kishaku-uses.mjs（mentsuyu と hyohakuzai の printLink の置き方）・src/lib/kishaku.mjs（dilute・volumeText・QUICK_RATIOS）・src/prints.mjs・scripts/make-prints.py（頭の注記）・tests/kishaku.test.mjs・tests/prints.test.mjs・前の印刷の項目（洗濯洗剤・灯油代）の PR で足した形・docs/tools.md の14行目あたり
+- 順番：「灯油代：18Lが何日もつかの早見表を印刷用のPDFにする」のあと（同じ src/prints.mjs・src/data/prints.json）
+- マージ：する
+- 足した：育てる山の補充（自動・2026-12-04）
+
+### [ ] パーセントの計算のつづけて使う：数と％を割引計算へ
+- やること：/percent/ を「つづけて使う」（C-027 案A）にする。答えが出たら、計算カードの中の1つめの行が「割引計算で、200円の15％オフを開く」になり、`/waribiki/#price=200&rate=15`（もとの数を値段、割合を割引の率に）を開く
+  - src/tools.mjs の percent に `carry: true`（kishaku・kakeritsu・seisou-jikan と同じ。コメントも同じ形で「つづけて使う（パーセント）」）。next の文は変えない（「その％で、割引後の値段を出す」が答えのないときの文）
+  - src/lib/tsuzuki.mjs に `TZ_WARIBIKI = { price: [0, 999999999], rate: [0, 100] }` と `percentTsuzuki({ base, pct })`（`kishakuTsuzuki` と同じ形。text は「で、」＋「200円」（赤ペン）＋「の」＋「15％オフ」（赤ペン）＋「を開く」。数は fmt）。base か pct が範囲の外（0・100％をこえる・小数3けた以上）なら null（理由の文のまま）。tests/tsuzuki.test.mjs に、ふつうの数・pct 0・pct 100・pct 150・小数3けた・base 0 のテスト
+  - src/client/percent.js：答えが出たとき（どの欄が答えでも、もとの数と割合がそろったとき）と消えたときに1つめの行を入れかえる（src/client/kishaku.js の `tzRows` の使い方と同じ）
+  - src/client/waribiki.js：`#price=…&rate=…` で開くと、値段の欄と割引の率の欄に入れ、手で入れたのと同じく計算と案内まで動かし、すぐ # を消す（src/client/kakeritsu.js の `tzTake`・`tzLater`・`tzFill` と同じ形）。率の欄に入れれば、10・20・30・40・50 のときは今の作りどおり付箋に印がつく（新しい作りを足さない）。合わない # は何もしない。2つくらべる・2段の割引の欄には入れない
+  - docs/tools.md のパーセントの節（「## パーセント /percent/」）に「パーセントの『つづけて使う』」を1行、割引の受けとりは割引の「つづけて使う」の行（20行目あたり）のすぐ下に1行（希釈・掛け率の行と同じ書き方）
+- できあがりの条件：`npm run check` が緑。check-flow.py と check-fold.py が通る（つづけて使うの行が計算カードに入っても答えが1画面に見える）。Playwright で 390px：/percent/ で 200・15 を入れると行が「割引計算で、200円の15％オフを開く」になり、押すと /waribiki/ の値段に 200・率に 15 が入って答え（170円）が出て、URL から # が消える。/percent/ で割合 150 のときは理由の文のまま。/waribiki/#price=abc では何も入らない。スクショ2枚を PR に
+- 決まったこと：連絡 C-027（サイトの中の沼）の案A「数字を URL の # で引きつぎ、すぐ消す」を、よく見られるページから（claude/sakutto-handoff.md の 11/12 の「いまのこと」・しょーくん「おすすめでいいよ」）。パーセントはトップの「よく使う計算」の3番め（tools.mjs の pick 3）で、ページの表示は13番め（81表示・claude/search-data-sakutto.md の 11/11 の回）。サイトの中だけでつなぐ（ほかのサイトへのリンクは作らない）。計算のつづきに数字を渡すときは URL の # で、受けとったらすぐ消す（claude/sakutto-handoff.md の「大事な決めごと」）
+- 迷ったら：渡すのは「もとの数」と「割合」だけ（「その数」は渡さない）。割合が100をこえる・0のときは行を理由の文のままにする（割引の率にならないため）。答えの欄が割合（pct）で 33.3333 のように小数3けた以上になったときは null で理由の文のまま（丸めて渡さない）。もとの数に「円」をつけてよい（行き先が割引計算なので）。2つめの行（消費税）は理由の文のまま（kishaku・kakeritsu の2つめと同じ）。割引の率ごとのページ（/waribiki/15/ など）には受けとりを足さない（/waribiki/ だけ。率ごとのページは 12/1 のくらべのあとで扱いを決めるもの＝claude/search-recovery-2026-11.md）。TZ_WARIBIKI の price の上限は、今の割引計算の入力が受けつける範囲より大きくしない（src/lib/waribiki.mjs を見て、上限があればそれに合わせる）。ブラウザ用スクリプトの決まりのとおり、新しい関数・定数の名前は src/lib と src/client のほかのファイルと重ねない
+- 読むファイル：src/lib/tsuzuki.mjs・tests/tsuzuki.test.mjs・src/client/tsuzuki.mjs・src/client/kishaku.js（tzRows）・src/client/kakeritsu.js（# の受けとり）・src/client/percent.js・src/client/waribiki.js・src/lib/waribiki.mjs（calcDiscount の範囲）・src/parts.mjs（tsuzukiHtml）・src/tools.mjs（percent・carry のある行）・docs/tools.md の希釈・掛け率の「つづけて使う」「受けとり」の行・scripts/check-flow.py・scripts/check-fold.py
+- 順番：「灯油代のつづけて使う：1日に使う時間を電気代の計算へ」のあと（同じ src/lib/tsuzuki.mjs・tests/tsuzuki.test.mjs・src/tools.mjs）
+- マージ：する
+- 足した：育てる山の補充（自動・2026-12-04）
+
+### [ ] 液体肥料の薄め方：早見表を印刷用のPDFにする
+- やること：/ekihi/ の「倍率ごとの量」と「植物ごとの倍率」の2つの表を A4 1枚の PDF にし、「倍率ごとの量」の表の上に「印刷用のPDF」のリンクを1行足す（物置やじょうろのそばに貼る紙）。形は前の項目「めんつゆの薄め方：つけつゆの量ごとの早見表を足して、印刷用のPDFにする」と同じ
+  - src/prints.mjs の `PRINTS` に `ekihi`（題「液体肥料の早見表」・path /ekihi/・yearly false）。`printHtml` に1行
+  - 「倍率ごとの量」の表は、いま HTML に数字を直接書いている（250・500・1000・2000倍 × 水1L・2L・10L）。これを定数 `EKIHI_QUICK_RATIOS = [250, 500, 1000, 2000]`・`EKIHI_QUICK_WATER = [1000, 2000, 10000]` にして src/lib/kishaku.mjs に export し、マスの量は `volumeText(dilute({ ratio, amount: water, from: 'water' }).concentrate)` で作る（ページと prints.mjs の両方から読む。src/client からは import しない）。作った量は今の表の12マスと同じ文字になる（4ml・8ml・40ml／2ml・4ml・20ml／1ml・2ml・10ml／0.5ml・1ml・5ml。12/4 に main で確かめた）
+  - 「植物ごとの倍率」の表も紙に入れ、下にページと同じ「ハイポネックス原液の目安です。ほかの肥料は、製品の表示の倍率で計算してください。」と、出典の1行（ハイポネックスジャパンと、ページの出典の URL を「https://」を外して）。表の中身はページの4行と同じ。植物の表は今のままページの HTML でよいが、紙とページで同じ文字にするため、行の並びと出典（名前「ハイポネックスジャパン」と URL）を定数（`EKIHI_PLANTS`・`EKIHI_PLANTS_SRC`）にして src/lib/kishaku.mjs に置き（DOM なし）、ページと prints.mjs の両方から読む（src/pages/kishaku-uses.mjs に置かない＝kishaku-uses.mjs は printLink のために src/prints.mjs を読むので、prints.mjs から読むと循環 import になる）
+  - `python3 scripts/make-prints.py` で public/print/ekihi.pdf と src/data/prints.json を作ってコミット
+  - リンクは `printLink('ekihi')` を、ekihi の節 table の頭（`${Z_EKIHI.band}` の前。hyohakuzai と同じ置き方）に
+  - テスト：tests/kishaku.test.mjs に、定数から作った12マスが上の数字と同じこと。tests/prints.test.mjs はそのまま通ること
+  - tools.mjs の ekihi の updated を作った日に。docs/tools.md の使いみち別のページの行に「液体肥料も印刷用のPDFがある」と短く（めんつゆの項目で足した書き方にそろえる）
+- できあがりの条件：`npm run check` が緑。make-prints.py が QR のかさなりで止まらずに PDF を作る。PDF を画像にしたものを PR に（付けられないときは、手元で見た結果を PR の本文に）。/ekihi/ に「印刷用のPDF（A4・1枚）」のリンクが出て、表の数字は前と同じ。check-fold.py が通る
+- 決まったこと：連絡板 C-026 の③（持ち帰る）を、表示の多い答えのページから順に。液体肥料はページの表示で15番め（55表示・claude/search-data-sakutto.md の 11/11 の回の「ページ」の表）。持ち帰れるもの＝印刷用の A4 の PDF・すみにサイト名と QR・数字はサイトのデータから・配るファイルに Canva の素材を入れない（site-principles の「AIの検索の答えに負けない作り」「絵と画像」・claude/sakutto-handoff.md の「貼れる早見表」）。早見表の数字はテストで確かめる（CLAUDE.md）。8月・9月の「◯月の計算」に入っているページ（src/data/kisetsu.mjs）
+- 迷ったら：ページの見た目と文は変えない（表の数字を定数から作るだけ）。作った量が今の表と1マスでもちがったら、ページの表示を変えずに止める（night-stopped。ちがうマスを報告に書く）。肥料の商品の写真やロゴは入れない（字だけ）。ハイポネックスのほかのメーカーの倍率は足さない。題は「液体肥料の早見表」。2つの表が A4 1枚に余るときは行の高さを大きくして見やすくする（行を足さない）。同じ kishaku-uses.mjs の mentsuyu と hyohakuzai のところは変えない
+- 読むファイル：src/pages/kishaku-uses.mjs（ekihi・hyohakuzai の printLink の置き方）・src/lib/kishaku.mjs（dilute・volumeText）・src/prints.mjs・scripts/make-prints.py（頭の注記）・tests/kishaku.test.mjs・tests/prints.test.mjs・前の項目（めんつゆ）の PR で足した形・docs/tools.md の14行目あたり
+- 順番：「めんつゆの薄め方：つけつゆの量ごとの早見表を足して、印刷用のPDFにする」のあと（同じ src/pages/kishaku-uses.mjs・src/prints.mjs・src/data/prints.json）
+- マージ：する
+- 足した：育てる山の補充（自動・2026-12-04）
