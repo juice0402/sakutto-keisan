@@ -758,7 +758,7 @@ export const TOOLS = [
     category: 'furusato',
     short: '年内の寄付と申請書の期限まで、あと何日か',
     published: true,
-    updated: '2026-10-29',
+    updated: '2026-12-02',
     related: ['furusato-onestop', 'furusato-memo', 'furusato-hikkoshi', 'furusato', 'nissu'],
     next: [['furusato-onestop', '出す申請書の数と、添えるコピーを確かめる'], ['furusato-memo', '寄付の記録と、残りの枠をつける']],
   },

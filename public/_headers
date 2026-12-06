@@ -22,6 +22,11 @@
   Content-Type: text/calendar; charset=utf-8
   Cache-Control: public, max-age=3600
 
+# ふるさと納税の締め切りのカレンダー（#215。カレンダーのアプリが1日1回読み直す）
+/furusato/calendar.ics
+  Content-Type: text/calendar; charset=utf-8
+  Cache-Control: public, max-age=3600
+
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
