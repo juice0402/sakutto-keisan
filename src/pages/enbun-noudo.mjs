@@ -6,7 +6,8 @@ import { page, section, faqHtml, faqLd } from '../layout.mjs';
 import { relatedHtml, toolLd, themeOf, memoHtml } from '../parts.mjs';
 import { boxField } from '../fields.mjs';
 import { ENBUN_SPOON, ENBUN_USES, ENBUN_MORE } from '../data/enbun.mjs';
-import { enbun, spoonText } from '../lib/enbun.mjs';
+import { enbun, spoonText, ENBUN_QUICK_BASE, ENBUN_QUICK_PCT, ENBUN_SPOON_GRAMS } from '../lib/enbun.mjs';
+import { printLink } from '../prints.mjs';
 import { fmt } from '../lib/number.mjs';
 import { stair, band, zBox } from '../zukai.mjs';
 
@@ -25,16 +26,13 @@ const TILES = ENBUN_USES.map((u) => `<button type="button" class="tile tile-word
 // 用途ごとの塩の量（マスと同じ。リンク先は出典のページ）
 const USE_ROWS = ENBUN_USES.map((u) => `<tr><td class="wrap">${u.name}</td><td class="wrap"><a href="${esc(u.url)}">${u.range}</a></td></tr>`).join('\n');
 
-// 早見表：水や食材の重さ × 1〜3％（tests/enbun.test.mjs と同じ）
-const QUICK_BASE = [200, 500, 1000, 2000];
-const QUICK_PCT = [1, 2, 3];
-const QUICK_ROWS = QUICK_BASE.map(
-  (b) => `<tr><td>${b >= 1000 ? `${b / 1000}L・${b / 1000}kg` : `${b}g`}</td>${QUICK_PCT.map((p) => `<td class="num">${fmt(salt(b, p))}</td>`).join('')}</tr>`,
+// 早見表：水や食材の重さ × 1〜3％（数字は src/lib/enbun.mjs。印刷用のPDFも同じ）
+const QUICK_ROWS = ENBUN_QUICK_BASE.map(
+  (b) => `<tr><td>${b >= 1000 ? `${b / 1000}L・${b / 1000}kg` : `${b}g`}</td>${ENBUN_QUICK_PCT.map((p) => `<td class="num">${fmt(salt(b, p))}</td>`).join('')}</tr>`,
 ).join('\n');
 
-// 塩の重さとスプーンの目安（tests/enbun.test.mjs と同じ）
-const SPOON_GRAMS = [1, 2, 3, 5, 6, 9, 10, 12, 15, 18, 20, 30];
-const SPOON_ROWS = SPOON_GRAMS.map((g) => `<tr><td class="num">${g}g</td><td>${spoon(g)}</td></tr>`).join('\n');
+// 塩の重さとスプーンの目安（数字は src/lib/enbun.mjs。印刷用のPDFも同じ）
+const SPOON_ROWS = ENBUN_SPOON_GRAMS.map((g) => `<tr><td class="num">${g}g</td><td>${spoon(g)}</td></tr>`).join('\n');
 
 // 図解（#81）：ボウルの式（水500mlで3％）と、塩水全体515gを水と塩に分けた帯。数字は tests/zukai-seikatsu.test.mjs
 const ZE = enbun({ base: 500, pct: 3, salt: null, out: 'salt' });
@@ -118,8 +116,8 @@ ${section(
 ${section(
   'quick',
   '塩の量の早見表',
-  `${BAND}<div class="tbl-wrap"><table>
-<thead><tr><th>水や食材</th>${QUICK_PCT.map((p) => `<th class="num">${p}％</th>`).join('')}</tr></thead>
+  `${printLink('enbun')}${BAND}<div class="tbl-wrap"><table>
+<thead><tr><th>水や食材</th>${ENBUN_QUICK_PCT.map((p) => `<th class="num">${p}％</th>`).join('')}</tr></thead>
 <tbody>
 ${QUICK_ROWS}
 </tbody>

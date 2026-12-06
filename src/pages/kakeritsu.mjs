@@ -5,7 +5,8 @@ import { toolBySlug } from '../tools.mjs';
 import { page, section, faqHtml, faqLd } from '../layout.mjs';
 import { relatedHtml, toolLd, themeOf, memoHtml } from '../parts.mjs';
 import { boxField } from '../fields.mjs';
-import { kakeritsu, kakeText, KAKE_TILES } from '../lib/kakeritsu.mjs';
+import { kakeritsu, kakeText, KAKE_TILES, KAKE_QUICK } from '../lib/kakeritsu.mjs';
+import { printLink } from '../prints.mjs';
 import { fmt } from '../lib/number.mjs';
 import { stair, band, zBox } from '../zukai.mjs';
 
@@ -16,9 +17,8 @@ const SRC_WORDS = 'https://biz.moneyforward.com/accounting/basic/78527/';
 
 const TILES = KAKE_TILES.map((p) => `<button type="button" class="tile tile-long" data-rate="${p}" aria-pressed="false"><b>${kakeText(p)}掛け</b><small>${p}%</small></button>`).join('');
 
-// 早見表：上代 × 5〜8掛け（tests/kakeritsu.test.mjs と同じ）
-const QUICK = [1000, 2000, 3000, 5000, 10000, 1980, 2980, 4980];
-const QUICK_ROWS = QUICK.map(
+// 早見表：上代 × 5〜8掛け（数字は src/lib/kakeritsu.mjs。印刷用のPDFも同じ）
+const QUICK_ROWS = KAKE_QUICK.map(
   (j) => `<tr><td class="num">${fmt(j)}円</td>${KAKE_TILES.map((p) => `<td class="num">${fmt(kakeritsu({ jodai: j, rate: p, gedai: null, out: 'gedai' }).gedai)}</td>`).join('')}</tr>`,
 ).join('\n');
 
@@ -96,7 +96,7 @@ ${section(
 ${section(
   'examples',
   '上代と掛け率の早見表',
-  `${BAND}<div class="tbl-wrap"><table>
+  `${printLink('kakeritsu')}${BAND}<div class="tbl-wrap"><table>
 <thead><tr><th class="num">上代</th>${KAKE_TILES.map((p) => `<th class="num">${kakeText(p)}掛け</th>`).join('')}</tr></thead>
 <tbody>
 ${QUICK_ROWS}

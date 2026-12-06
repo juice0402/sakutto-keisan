@@ -338,7 +338,7 @@
 - マージ：する
 - 足した：育てる山の補充（自動・2026-11-18）
 
-### [ ] 塩分濃度と掛け率：早見表を印刷用のPDFにする
+### [x] 塩分濃度と掛け率：早見表を印刷用のPDFにする（#218）
 - やること：/enbun-noudo/ と /kakeritsu/ の早見表を、ほかの貼れる早見表（割引・希釈・消毒液）と同じ形の A4 1枚の PDF にし、ページの早見表の上に「印刷用のPDF」のリンクを1行ずつ足す
   - src/prints.mjs の `PRINTS` に2つ足す：`enbun`（題「塩の量の早見表」・path /enbun-noudo/・yearly false）と `kakeritsu`（題「掛け率の早見表」・path /kakeritsu/・yearly false）。HTML の関数は `waribikiHtml`・`kishakuHtml` と同じ形（明朝の題・細い罫線・右下のすみにサイト名と QR の印）。`printHtml` に2行
   - 塩の量：ページの「塩の量の早見表」（水や食材 200g・500g・1L・2L × 1〜3％の塩の g）と「塩の重さとスプーンの目安」（1〜30g の12行）の2つの表を1枚に。下に「水は1ml＝1gとしています。」と、スプーンの目安の出典の名前（src/data/enbun.mjs の `ENBUN_SPOON.src`＝塩事業センター）を1行
