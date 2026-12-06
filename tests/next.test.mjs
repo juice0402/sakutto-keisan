@@ -71,10 +71,10 @@ test('nextHtml：読みものがないと計算2つ', () =>
 
 test('nextHtml：読みものがあると計算1つと、いちばん新しい読みもの1本', () =>
   withShelf(MIHON, () => {
-    const t = toolBySlug('touyu-dai');
+    const t = toolBySlug('denki-dai'); // 灯油代は「つづけて使う」になったので（#221）、電気代で
     const html = nextHtml(t);
-    const newest = MIHON.find((y) => y.tools.includes('touyu-dai'));
-    assert.deepEqual(names(html), ['電気代の計算', newest.title]);
+    const newest = MIHON.find((y) => y.tools.includes('denki-dai'));
+    assert.deepEqual(names(html), ['灯油代の計算', newest.title]);
     assert.ok(html.includes(`href="/yomimono/${newest.slug}/"`));
     assert.ok(html.includes(`<span class="tool-desc">読みもの。${newest.lead}</span>`));
     assert.equal((html.match(/<li>/g) || []).length, 2);
@@ -82,7 +82,7 @@ test('nextHtml：読みものがあると計算1つと、いちばん新しい�
 
 test('いちばん下の2つの節から、つぎにで出したものが消える', () =>
   withShelf(MIHON, () => {
-    // 灯油代：related は denki-dai・oil-heater・ceramic-heater・warikan。つぎにの denki-dai と見本の読みもの1本が下から消える
+    // 灯油代：related は denki-dai・oil-heater・ceramic-heater・warikan。つづけて使うの denki-dai・ceramic-heater と見本の読みもの1本が下から消える（#221）
     const t = toolBySlug('touyu-dai');
     const html = relatedHtml(t);
     const { tools, yomi } = nextPicks(t);

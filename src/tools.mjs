@@ -353,6 +353,7 @@ export const TOOLS = [
     updated: '2026-10-29',
     related: ['denki-dai', 'oil-heater', 'ceramic-heater', 'warikan'],
     next: [['denki-dai', 'エアコンの電気代とくらべる'], ['ceramic-heater', '電気のヒーターの電気代とくらべる']],
+    carry: true, // つづけて使う（灯油代・#221）：1つめの next に1日に使う時間を渡す
   },
   {
     slug: 'sentaku-senzai',

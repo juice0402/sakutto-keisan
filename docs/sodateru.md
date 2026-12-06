@@ -355,7 +355,7 @@
 - マージ：する
 - 足した：育てる山の補充（自動・2026-11-26）
 
-### [ ] 灯油代のつづけて使う：1日に使う時間を電気代の計算へ
+### [x] 灯油代のつづけて使う：1日に使う時間を電気代の計算へ（#221）
 - やること：/touyu-dai/ を「つづけて使う」（C-027 案A）にする。答えが出たら、計算カードの中の1つめの行が「電気代の計算で、1日8時間を開く」になり、`/denki-dai/#hours=8`（1日に使う時間の欄の数字）を開く
   - src/tools.mjs の touyu-dai に `carry: true`（kishaku・kakeritsu・seisou-jikan と同じ。コメントも同じ形で「つづけて使う（灯油代）」）
   - src/lib/tsuzuki.mjs に `TZ_DENKI = { hours: [0, 24] }` と `touyuTsuzuki({ hours })`（`kishakuTsuzuki` と同じ形。text は「で、1日」＋「8時間」（太字の所）＋「を開く」。時間は fmt で小数2けたまで）。tests/tsuzuki.test.mjs に、ふつうの数・0・24・25・小数3けたのテスト
