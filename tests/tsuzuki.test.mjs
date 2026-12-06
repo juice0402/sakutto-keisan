@@ -4,10 +4,11 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { tzHash, tzRead, payPct, waribikiTsuzuki, seisouTsuzuki, kakeTsuzuki, kishakuTsuzuki, tzWork, TZ_KAKERITSU, TZ_WARIKAN, TZ_MITSU, TZ_RIEKI, TZ_HYOHAKU } from '../src/lib/tsuzuki.mjs';
+import { tzHash, tzRead, payPct, waribikiTsuzuki, seisouTsuzuki, kakeTsuzuki, kishakuTsuzuki, touyuTsuzuki, tzWork, TZ_KAKERITSU, TZ_WARIKAN, TZ_MITSU, TZ_RIEKI, TZ_HYOHAKU, TZ_DENKI } from '../src/lib/tsuzuki.mjs';
 import { SEISOU_WORKS, seisou } from '../src/lib/seisou.mjs';
 import { kakeritsu } from '../src/lib/kakeritsu.mjs';
 import { dilute } from '../src/lib/kishaku.mjs';
+import { touyu } from '../src/lib/touyu.mjs';
 import { calcDiscount } from '../src/lib/waribiki.mjs';
 import { kakePct } from '../src/lib/kakeritsu.mjs';
 import { toolBySlug } from '../src/tools.mjs';
@@ -158,8 +159,26 @@ test('希釈率 → 次亜塩素酸ナトリウムの薄め方：できあがり
   assert.equal(tzRead('#total=abc', TZ_HYOHAKU), null);
 });
 
-test('3つのページ：「つぎに」は出さず「つづけて使う」。1つめは数字を受けとる計算、2つめは理由の文のまま', () => {
-  for (const [slug, first, second] of [['seisou-jikan', 'seisou-mitsumori', 'genba'], ['kakeritsu', 'rieki-ritsu', 'waribiki'], ['kishaku', 'hyohakuzai', 'genba']]) {
+test('灯油代 → 電気代の計算：1日に使う時間だけ', () => {
+  const r = touyu({ lph: 0.3, hours: 8, price: 2000 });
+  const row = touyuTsuzuki({ hours: r.hours });
+  assert.equal(row.hash, '#hours=8');
+  assert.equal('電気代の計算' + plain(row.text), '電気代の計算で、1日8時間を開く');
+  assert.deepEqual(row.text[1], ['8時間', true]);
+  assert.equal(touyuTsuzuki({ hours: 2.5 }).hash, '#hours=2.5');
+  assert.equal(plain(touyuTsuzuki({ hours: 2.25 }).text), 'で、1日2.25時間を開く');
+  assert.equal(touyuTsuzuki({ hours: 24 }).hash, '#hours=24');
+  assert.equal(touyuTsuzuki({ hours: 0 }), null);
+  assert.equal(touyuTsuzuki({ hours: 25 }), null);
+  assert.equal(touyuTsuzuki({ hours: 1.125 }), null);
+  assert.equal(touyuTsuzuki({ hours: null }), null);
+  assert.deepEqual(tzRead('#hours=8', TZ_DENKI), { hours: 8 });
+  assert.deepEqual(tzRead('#hours=24', TZ_DENKI), { hours: 24 });
+  for (const h of ['#hours=abc', '#hours=0', '#hours=25', '#hours=1.125', '#watt=600', '#hours=8&watt=600']) assert.equal(tzRead(h, TZ_DENKI), null, h);
+});
+
+test('4つのページ：「つぎに」は出さず「つづけて使う」。1つめは数字を受けとる計算、2つめは理由の文のまま', () => {
+  for (const [slug, first, second] of [['seisou-jikan', 'seisou-mitsumori', 'genba'], ['kakeritsu', 'rieki-ritsu', 'waribiki'], ['kishaku', 'hyohakuzai', 'genba'], ['touyu-dai', 'denki-dai', 'ceramic-heater']]) {
     const t = toolBySlug(slug);
     assert.equal(t.carry, true, slug);
     assert.equal(nextHtml(t), '', slug);
@@ -167,7 +186,7 @@ test('3つのページ：「つぎに」は出さず「つづけて使う」。1
     assert.ok(html.includes(`id="tz-${first}"`) && html.includes(`id="tz-${second}"`), slug);
   }
   // 受けとる側の行は「つづけて使う」にしない（数字を渡すのは送る側だけ）
-  for (const slug of ['seisou-mitsumori', 'rieki-ritsu', 'hyohakuzai']) assert.ok(!toolBySlug(slug).carry, slug);
+  for (const slug of ['seisou-mitsumori', 'rieki-ritsu', 'hyohakuzai', 'denki-dai']) assert.ok(!toolBySlug(slug).carry, slug);
   // 行の文は全角30字まで
-  for (const s of ['清掃の見積もり計算で、床洗浄 99,999㎡の料金を出す', '利益率の計算で、上代99,999円・下代99,999円を開く', '次亜塩素酸ナトリウムの薄め方で、できあがり9.99Lを開く']) assert.ok(s.length <= 30, s);
+  for (const s of ['清掃の見積もり計算で、床洗浄 99,999㎡の料金を出す', '利益率の計算で、上代99,999円・下代99,999円を開く', '次亜塩素酸ナトリウムの薄め方で、できあがり9.99Lを開く', '電気代の計算で、1日23.75時間を開く']) assert.ok(s.length <= 30, s);
 });

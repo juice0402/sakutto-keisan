@@ -16,6 +16,8 @@ export const TZ_WARIKAN = { total: [0, WARIKAN_MAX_TOTAL] };
 export const TZ_MITSU = { work: [0, SEISOU_WORKS.length], area: [0, 999999999] };
 export const TZ_RIEKI = { price: [0, 999999999], cost: [0, 999999999] };
 export const TZ_HYOHAKU = { total: [0, 999999999] };
+// つづけて使う（灯油代・#221）：電気代の計算（1日に使う時間。24時間まで）
+export const TZ_DENKI = { hours: [0, 24] };
 
 const tzOk = (v, [min, max]) => Number.isFinite(v) && TZ_NUM.test(String(v)) && v > min && v <= max;
 
@@ -112,4 +114,10 @@ export function kakeTsuzuki({ jodai, gedai }) {
 export function kishakuTsuzuki({ total }) {
   if (!tzOk(total, TZ_HYOHAKU.total)) return null;
   return { hash: tzHash({ total }, TZ_HYOHAKU), text: [['で、できあがり'], [volumeText(total), true], ['を開く']] };
+}
+
+/** 灯油代の答えから、電気代の計算の行（1日に使う時間だけ。灯油の量や値段は電気代の欄に合わないので渡さない） */
+export function touyuTsuzuki({ hours }) {
+  if (!tzOk(hours, TZ_DENKI.hours)) return null;
+  return { hash: tzHash({ hours }, TZ_DENKI), text: [['で、1日'], [`${fmt(hours, 2)}時間`, true], ['を開く']] };
 }
