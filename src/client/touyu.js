@@ -3,6 +3,8 @@ import { touyu } from '../lib/touyu.mjs';
 import { $, enterToNext, numericOnly, tidyOnBlur, focusHints } from './ui.mjs';
 import { choiMemo } from './choimemo.mjs';
 import { imgCard, figCans, CANS_H } from './share-img.mjs';
+import { touyuTsuzuki } from '../lib/tsuzuki.mjs';
+import { tzRows } from './tsuzuki.mjs';
 
 const memo = choiMemo('touyu-dai.png');
 
@@ -46,11 +48,15 @@ function setBig(cap, yen, label, unit) {
 
 const yenText = (x) => fmt(x, x < 100 ? 1 : 0);
 
+// つづけて使う（#221）：1日に使う時間まで入れて答えが出たら、電気代の計算へその時間を渡す（ないときは理由の文）
+const carryHours = (res) => tzRows({ 'tz-denki-dai': res && res.ok && res.hours !== null ? touyuTsuzuki({ hours: res.hours }) : null });
+
 function update() {
   const res = touyu({ lph: val('lph'), hours: val('hours'), price: val('price') });
   INPUTS.forEach((el) => $(`f-${el.id}`).classList.toggle('has-error', res.field === el.id));
   TILES.forEach((t) => t.setAttribute('aria-pressed', String(t === picked)));
   setNote(res.error || '', !!res.error);
+  carryHours(res);
   if (!res.ok) {
     setBig('1か月', '？', '？', '日');
     $('r-foot').textContent = res.empty ? EMPTY[res.missing] : '';

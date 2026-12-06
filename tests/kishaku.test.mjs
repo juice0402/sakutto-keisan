@@ -1,6 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dilute, ratioFromPercent, ratioFromParts, waterPart, volumeText, spoonText, capText, mlValue, literText } from '../src/lib/kishaku.mjs';
+import { dilute, ratioFromPercent, ratioFromParts, waterPart, volumeText, spoonText, capText, mlValue, literText, bottleTag } from '../src/lib/kishaku.mjs';
+import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { setInlineScripts } from '../src/layout.mjs';
 
 const r = (p) => {
   const x = dilute(p);
@@ -175,4 +179,72 @@ test('液体肥料の薄め方の本文：計算のしかたの例・使う場�
   assert.equal(ratioFromPercent(100, 0.1).ratio, 1000); // 1000倍は0.1％
   assert.equal(ratioFromPercent(100, 1).ratio, 100); // 1％は100倍
   assert.deepEqual([ml(fromWater(500, 2000).concentrate), ml(fromWater(1000, 2000).concentrate)], ['4ml', '2ml']); // よくある質問：水2L
+});
+
+test('ボトルに貼る表示の文（#207）：濃度・できあがり・漂白剤の量は答えと同じ', () => {
+  const tag = (target, amount, from) => {
+    const ratio = ratioFromPercent(6, target).ratio;
+    const res = dilute({ ratio, amount, from });
+    return [bottleTag(6 / ratio, res), res];
+  };
+  const [a, ra] = tag(0.02, 500, 'total');
+  assert.equal(a.pct, '次亜塩素酸ナトリウム 0.02％');
+  assert.equal(a.made, `できあがり 500ml（漂白剤 ${volumeText(ra.concentrate)}＋水）`);
+  assert.equal(a.made, 'できあがり 500ml（漂白剤 1.7ml＋水）');
+  // 水の量から入れたときも、できあがりの量で書く（水1Lに0.05％ → 漂白剤8.4ml・できあがり1.01L）
+  const [b, rb] = tag(0.05, 1000, 'water');
+  assert.equal(b.pct, '次亜塩素酸ナトリウム 0.05％');
+  assert.equal(b.made, `できあがり ${volumeText(rb.total)}（漂白剤 8.4ml＋水）`);
+  assert.equal(b.made, 'できあがり 1.01L（漂白剤 8.4ml＋水）');
+  // 2Lで0.1％
+  const [c] = tag(0.1, 2000, 'total');
+  assert.equal(c.made, `できあがり 2L（漂白剤 ${volumeText(dilute({ ratio: 60, amount: 2000 }).concentrate)}＋水）`);
+  // 「その他」に入れた濃度（0.025％）も、3桁まで
+  const [d] = tag(0.025, 1000, 'total');
+  assert.equal(d.pct, '次亜塩素酸ナトリウム 0.025％');
+});
+
+test('ボトルに貼る表示（#207）：札とボタンは /hyohakuzai/ だけ', async () => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  setInlineScripts(Object.fromEntries(readdirSync(join(here, '../src/client')).filter((f) => f.endsWith('.js')).map((f) => [f, '/* */'])));
+  const pages = (await import('../src/pages/kishaku-uses.mjs')).default();
+  const by = Object.fromEntries(pages.map((p) => [p.path, p.html]));
+  const h = by['/hyohakuzai/'];
+  const bar = h.match(/<div class="cm-add" id="cm-bar"[^>]*>(.*?)<\/div>/s)[1];
+  assert.match(bar, /^<button type="button" class="tool-btn" id="hl-print" hidden>表示を印刷する<\/button>/);
+  assert.equal((h.match(/class="hl-tag"/g) || []).length, 8); // 2列×4段の8枚で固定
+  assert.equal((h.match(/飲めません/g) || []).length, 8);
+  assert.match(h, /@media print\{@page\{size:A4;margin:12mm\}/);
+  assert.match(h, /\.calc>:not\(\.hl-sheet\)/); // 印刷では札のほかは出さない
+  assert.match(h, /grid-template-columns:1fr 1fr;grid-auto-rows:66mm/);
+  assert.match(h, /作った日<span class="hl-blank"><\/span>月/); // 作った日は手で書く空欄
+  for (const path of ['/mentsuyu/', '/ekihi/']) {
+    assert.ok(!by[path].includes('hl-print'), path);
+    assert.ok(!by[path].includes('hl-tag'), path);
+    assert.ok(!by[path].includes('hl-sheet'), path);
+  }
+  const k = (await import('../src/pages/kishaku.mjs')).default();
+  const kh = Array.isArray(k) ? k.map((x) => x.html).join('') : k.html;
+  assert.ok(!kh.includes('hl-print') && !kh.includes('hl-tag'), '/kishaku/');
+});
+
+test('使うときの注意（#210）：注意の行と出典がぜんぶ /hyohakuzai/ に出る・容器の表示は札の「飲めません」と合う', async () => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  setInlineScripts(Object.fromEntries(readdirSync(join(here, '../src/client')).filter((f) => f.endsWith('.js')).map((f) => [f, '/* */'])));
+  const { HYOHAKU_CAUTIONS, HYOHAKU_CAUTION_SOURCES } = await import('../src/data/hyohakuzai.mjs');
+  const pages = (await import('../src/pages/kishaku-uses.mjs')).default();
+  const h = pages.find((p) => p.path === '/hyohakuzai/').html;
+  const sec = h.match(/id="caution"[\s\S]*?<\/ul>\s*<p class="note">出典：(.*?)<\/p>/);
+  assert.ok(sec, '使うときの注意の節');
+  const items = sec[0].match(/<li>[^<]*<\/li>/g) || [];
+  assert.equal(items.length, HYOHAKU_CAUTIONS.length);
+  assert.equal(HYOHAKU_CAUTIONS.length, 6);
+  for (const c of HYOHAKU_CAUTIONS) assert.ok(items.includes(`<li>${c}</li>`), c);
+  const links = sec[1].match(/<a href="[^"]+">[^<]+<\/a>/g) || [];
+  assert.equal(links.length, HYOHAKU_CAUTION_SOURCES.length);
+  assert.equal(HYOHAKU_CAUTION_SOURCES.length, 3);
+  assert.ok(sec[1].includes('<a href="https://www.pref.miyagi.jp/documents/3619/378518.pdf">宮城県</a>'));
+  // 容器に書く注意と、ボトルに貼る札（#207）の大きな字は同じ「飲めない」
+  assert.ok(HYOHAKU_CAUTIONS.some((c) => c.includes('容器') && c.includes('飲めない')));
+  assert.match(h, /<span class="hl-big">飲めません<\/span>/);
 });

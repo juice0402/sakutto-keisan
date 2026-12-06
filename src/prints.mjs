@@ -11,6 +11,9 @@ import { gakureki } from './lib/gakureki.mjs';
 import { volumeText, dilute, QUICK_RATIOS, QUICK_TOTALS } from './lib/kishaku.mjs';
 import { calcDiscount, wariLabel, QUICK_PRICES, QUICK_RATES } from './lib/waribiki.mjs';
 import { fmt } from './lib/number.mjs';
+import { enbun, spoonText, ENBUN_QUICK_BASE, ENBUN_QUICK_PCT, ENBUN_SPOON_GRAMS } from './lib/enbun.mjs';
+import { ENBUN_SPOON } from './data/enbun.mjs';
+import { kakeritsu, kakeText, KAKE_TILES, KAKE_QUICK } from './lib/kakeritsu.mjs';
 import { HYOHAKU_SRC, HYOHAKU_CAP, HYOHAKU_TARGETS, HYOHAKU_CAUTIONS, HYOHAKU_AMOUNT_SOURCES, HYOHAKU_CAUTION_SOURCES, hyohakuAmount } from './data/hyohakuzai.mjs';
 
 export const THIS_YEAR = Number(new Intl.DateTimeFormat('en', { timeZone: 'Asia/Tokyo', year: 'numeric' }).format(new Date()));
@@ -22,6 +25,8 @@ export const PRINTS = {
   hyohakuzai: { name: '消毒液の作り方', path: '/hyohakuzai/', yearly: false },
   waribiki: { name: '割引の早見表', path: '/waribiki/', yearly: false },
   kishaku: { name: '薄め方の早見表', path: '/kishaku/', yearly: false },
+  enbun: { name: '塩の量の早見表', path: '/enbun-noudo/', yearly: false },
+  kakeritsu: { name: '掛け率の早見表', path: '/kakeritsu/', yearly: false },
 };
 export const HYOHAKU_PRINT_WATERS = [500, 1000, 2000];
 
@@ -217,6 +222,53 @@ td.ratio{font-weight:700}
   return doc('薄め方の早見表', css, body, PRINTS.kishaku.path);
 }
 
+// 塩の量：塩分濃度の計算のページの2つの表と同じ（水や食材の重さ × 1〜3％の塩の重さ、塩の重さとスプーンの目安）
+function enbunHtml() {
+  const salt = (base, pct) => enbun({ base, pct, salt: null, out: 'salt' }).salt;
+  const { tsp, tbsp } = ENBUN_SPOON;
+  const trs = ENBUN_QUICK_BASE.map(
+    (b) => `<tr><td class="base">${b >= 1000 ? `${b / 1000}L・${b / 1000}kg` : `${b}g`}</td>${ENBUN_QUICK_PCT.map((p) => `<td class="num sans r">${fmt(salt(b, p))}g</td>`).join('')}</tr>`,
+  ).join('');
+  const spoons = ENBUN_SPOON_GRAMS.map((g) => `<tr><td class="g num sans r">${g}g</td><td class="sp">${spoonText(g, tsp, tbsp)}</td></tr>`).join('');
+  const css = `table{margin-top:2mm}
+th{height:8mm;font-size:3.6mm;vertical-align:bottom;padding-bottom:1.4mm;padding-right:5mm}
+td{height:14mm;font-size:6.4mm;padding-right:5mm}
+td.base{font-weight:700;font-size:5.6mm}
+h2{font-size:5.4mm;font-weight:600;margin:11mm 0 0;padding-bottom:1.6mm;border-bottom:.2mm solid #222}
+table.spoon td{height:9mm;font-size:4.8mm}
+td.g{font-weight:700;padding-right:10mm}
+.note{margin-top:3mm;line-height:1.7}`;
+  const body = `<header><h1>塩の量の早見表</h1><div class="ed">水や食材の重さに対する<b>塩</b>の重さ</div></header><div class="rule2"></div>
+<table><colgroup><col style="width:28%">${'<col style="width:24%">'.repeat(ENBUN_QUICK_PCT.length)}</colgroup>
+<thead><tr><th>水や食材</th>${ENBUN_QUICK_PCT.map((p) => `<th class="r">${p}％</th>`).join('')}</tr></thead><tbody>${trs}</tbody></table>
+<p class="note">水は1ml＝1gとしています。</p>
+<h2>塩の重さとスプーンの目安</h2>
+<table class="spoon"><colgroup><col style="width:28%"><col style="width:72%"></colgroup>
+<thead><tr><th class="r">塩</th><th>スプーン</th></tr></thead><tbody>${spoons}</tbody></table>
+<p class="note">食塩（小さじ1＝${tsp}g・大さじ1＝${tbsp}g）で、1/4さじ単位の目安です。出典：${ENBUN_SPOON.src}</p>`;
+  return doc('塩の量の早見表', css, body, PRINTS.enbun.path);
+}
+
+// 掛け率：掛け率の計算のページの早見表と同じ（上代 × 5〜8掛けの下代）
+function kakeritsuHtml() {
+  const trs = KAKE_QUICK.map(
+    (j) => `<tr><td class="jodai num sans r">${fmt(j)}円</td>${KAKE_TILES.map((p) => `<td class="num sans r">${fmt(kakeritsu({ jodai: j, rate: p, gedai: null, out: 'gedai' }).gedai)}</td>`).join('')}</tr>`,
+  ).join('');
+  const lo = KAKE_TILES[0];
+  const hi = KAKE_TILES[KAKE_TILES.length - 1];
+  const css = `table{margin-top:2mm}
+th{height:9mm;font-size:3.6mm;vertical-align:bottom;padding-bottom:1.6mm;padding-right:4mm}
+th small{display:block;font-size:2.6mm;color:#666;margin-top:.8mm}
+td{height:20mm;font-size:7mm;padding-right:4mm}
+td.jodai{font-weight:700}
+.note{margin-top:4mm}`;
+  const body = `<header><h1>掛け率の早見表</h1><div class="ed">上代ごとの<b>下代</b>（円）</div></header><div class="rule2"></div>
+<table><colgroup><col style="width:24%">${'<col style="width:19%">'.repeat(KAKE_TILES.length)}</colgroup>
+<thead><tr><th class="r">上代</th>${KAKE_TILES.map((p) => `<th class="r">${kakeText(p)}掛け<small>${p}％</small></th>`).join('')}</tr></thead><tbody>${trs}</tbody></table>
+<p class="note">上代で売ったときの粗利率は、${kakeText(lo)}掛けで${100 - lo}％、${kakeText(hi)}掛けで${100 - hi}％です。</p>`;
+  return doc('掛け率の早見表', css, body, PRINTS.kakeritsu.path);
+}
+
 /** 印刷用のHTML（scripts/make-prints.py がPDFにする。tests/prints.test.mjs が作り直し忘れを見張る） */
 export function printHtml(kind, year) {
   if (kind === 'nenrei') return nenreiHtml(year);
@@ -224,5 +276,7 @@ export function printHtml(kind, year) {
   if (kind === 'hyohakuzai') return hyohakuzaiHtml();
   if (kind === 'waribiki') return waribikiHtml();
   if (kind === 'kishaku') return kishakuHtml();
+  if (kind === 'enbun') return enbunHtml();
+  if (kind === 'kakeritsu') return kakeritsuHtml();
   throw new Error(`知らない早見表：${kind}`);
 }

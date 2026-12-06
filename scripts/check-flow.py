@@ -113,6 +113,10 @@ CASES = {
     'furusato/shimekiri': [
         (None, None, None),  # 開いたときに、今日からの日数が出ている
     ],
+    'furusato/hikkoshi': [
+        (None, '#r-foot', '引っ越しの日を入れてください'),
+        (('fill', '#move', '2026-12-20'), None, None),
+    ],
     'furusato/memo': [
         (None, '#r-foot', '上限を入れてください'),
         (('fill', '#limit', '57000'), '#r-foot', '寄付した自治体と金額を入れてください'),

@@ -11,6 +11,7 @@ import { boxField } from '../fields.mjs';
 import { FURUSATO_TETSUZUKI_SOURCES } from '../data/furusato.mjs';
 import { kakuteiEnd, ONESTOP_MAX } from '../lib/furusato-tetsuzuki.mjs';
 import { weekdayOf } from '../lib/hizuke.mjs';
+import { FURUSATO_CAL_LINKS } from './furusato-calendar.mjs';
 import { MEMO_MAX_ROWS, MEMO_NAME_MAX } from '../lib/furusato-memo.mjs';
 import { HENREIHIN_LIVE, HENREIHIN_MODE, HENREIHIN_CATS } from '../data/henreihin.mjs';
 import { stair, band, zBox, zCal } from '../zukai.mjs';
@@ -249,7 +250,8 @@ ${section(
 <tr><td class="nw">住民税が減る</td><td>${YEAR + 1}年6月から</td></tr>
 </tbody>
 </table></div>
-<p>1月10日は土日でも同じ日です。確定申告の終わりの3月15日が土日のときは、次の月曜までです。</p>`,
+<p>1月10日は土日でも同じ日です。確定申告の終わりの3月15日が土日のときは、次の月曜までです。</p>
+${FURUSATO_CAL_LINKS}`,
 )}
 
 ${section('faq', 'よくある質問', faqHtml(SK_FAQS))}

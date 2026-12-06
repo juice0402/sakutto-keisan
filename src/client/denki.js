@@ -4,6 +4,11 @@ import { $, enterToNext, numericOnly, tidyOnBlur, focusHints } from './ui.mjs';
 import { choiMemo } from './choimemo.mjs';
 import { imgCard, figMeter, METER_H } from './share-img.mjs';
 import { kdDraw } from './kaden.mjs';
+import { TZ_DENKI } from '../lib/tsuzuki.mjs';
+import { tzTake, tzLater, tzFill } from './tsuzuki.mjs';
+
+// つづけて使う（#221）：灯油代の計算から来たとき（#hours=…）は、はじめに読んですぐ # を消す（家電別のページでも同じ）
+const carriedDenki = tzTake(TZ_DENKI);
 
 const memo = choiMemo(`${location.pathname.split('/').filter(Boolean).pop() || 'denki-dai'}.png`);
 
@@ -119,3 +124,5 @@ enterToNext([$('watt'), $('hours')]);
 enterToNext([$('price')]);
 focusHints(document.querySelector('.box-rows'));
 update();
+// 引きついだ時間は、手で入れたのと同じに入れる（消費電力が空なら、案内は消費電力の欄のまま）
+if (carriedDenki) tzLater(() => tzFill($('hours'), fmt(carriedDenki.hours, 2)));

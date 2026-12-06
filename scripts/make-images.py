@@ -1030,6 +1030,12 @@ def furusato_seido_doc(img, cx, top):
               (('2019年6月', '返礼品は3割以下'), ('2026年の寄付', '控除の見直し'), ('2027年の寄付', ('特例控除の上限',))))
 
 
+def furusato_hikkoshi_doc(img, cx, top):
+    """ふるさと納税で引っ越したら（12月20日に引っ越し → 変更の届け出は要る。ページの使う場面の例と同じ）"""
+    doc_sheet(img, cx, top, '引っ越しの手続き', '変更の届け出', '要る', '', ('こと', '中身'),
+              (('引っ越し', '12月20日'), ('住民税が減る', '新しい住所'), ('届け出の期限', ('1月10日',))))
+
+
 def henreihin_doc(title, unit, rows):
     """返礼品：1万円あたりの量の帳面（商品は出さない。ページの計算の例と同じ数字）"""
     return lambda img, cx, top: doc_sheet(img, cx, top, title, '1万円あたり', '5' if unit == 'kg' else '40', unit, ('量', '寄付額', '1万円あたり'), rows)
@@ -1399,7 +1405,7 @@ VISUALS = {
     'nissu': nissu_slip, 'nenrei': nenrei_slip, 'jikan': jikan_slip, 'loan': loan_doc, 'bmi': bmi_slip,
     'gakureki': rireki_sheet, 'wareki': wareki_slip,
     'furusato': furusato_doc, 'furusato-nenshu': furusato_nenshu_doc, 'furusato-fuufu': furusato_fuufu_doc, 'furusato-uchiwake': furusato_uchiwake_doc, 'furusato-jougen': furusato_jougen_doc,
-    'furusato-memo': furusato_memo_doc, 'furusato-onestop': furusato_onestop_doc, 'furusato-shimekiri': furusato_shimekiri_doc, 'furusato-seido': furusato_seido_doc,
+    'furusato-memo': furusato_memo_doc, 'furusato-onestop': furusato_onestop_doc, 'furusato-shimekiri': furusato_shimekiri_doc, 'furusato-seido': furusato_seido_doc, 'furusato-hikkoshi': furusato_hikkoshi_doc,
     'point': point_card, 'point-spu': spu_card, 'point-taishou': taishou_card,
     'point-shikumi': floors_card('今月のポイント', '12倍', (('キャンペーン', 1360, '#D98A90'), ('SPU', 1662, RED), ('いつもの1倍', 272, INK)), 'ポイント', '3,294', ''),
     'point-amazon': floors_card('ポイントくらべ', '4倍・3%', (('楽天', 1116, RED), ('Amazon', 900, INK)), '楽天が多い', '216', '3万円・5と0のつく日とプライム会員'),

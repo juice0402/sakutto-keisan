@@ -169,7 +169,7 @@
 - 読むファイル：src/data/denki.mjs・src/pages/denki-uses.mjs・src/client/denki.js・scripts/fetch-henreihin.mjs・scripts/rakuten.mjs・src/data/henreihin.mjs（取ったデータの扱い）・.github/workflows/deploy.yml・docs/furusato.md の「返礼品のしくみ」・src/zukai.mjs・src/pages/info.mjs・CLAUDE.md（しくみ・ページの決まり・文章の決まり）
 - マージ：する
 
-### [ ] 灯油の値段を毎週自動で取る（取り方と計算のはじめの値）
+### [x] 灯油の値段を毎週自動で取る（取り方と計算のはじめの値）（#178）
 - やること：資源エネルギー庁「石油製品価格調査」の給油所の週ごとの時系列（Excel）を公開のたびに取り、灯油代の計算（/touyu-dai/）のはじめの値と、その下の1行（「◯月◯日調査・全国の店頭・18L」）を最新の週にする。グラフと表は次の項目
   - 取り方：`scripts/fetch-touyu.mjs` を作り、deploy.yml でビルドの前に動かす（`scripts/fetch-henreihin.mjs` と同じ形）。https://www.enecho.meti.go.jp/statistics/petroleum_and_lpgas/pl007/results.html を取り、`xlsx/<6けたの数字>s5.xlsx`（給油所の週の時系列。1990年8月27日から）のリンクを探して取る。ファイル名は毎週変わるので、URL を決め打ちしない
   - 11/4 にチャットで確かめたこと：最新は 2026-10-28 公表で、ファイルは `pl007/xlsx/261028s5.xlsx`（時系列）・`pl007/xlsx/261028.xlsx`（詳細版）・`pl007/docx/261028.docx`（概要版）。6けたは公表日（YYMMDD）。毎週月曜調査・水曜公表。結果のページに18Lの値段の数字は直接は書いていない
@@ -185,7 +185,7 @@
 - 読むファイル：src/data/touyu.mjs・src/pages/touyu-dai.mjs・scripts/fetch-henreihin.mjs・.github/workflows/deploy.yml・.github/workflows/henreihin-daily.yml
 - マージ：する
 
-### [ ] 灯油の値段の記録をページに（グラフと表）
+### [x] 灯油の値段の記録をページに（グラフと表）（#180）
 - やること：灯油代のページ（/touyu-dai/）の本文に「灯油の値段の記録」の節を足し、値段が古くなったら見張りが知らせるようにする
   - 節の中身：この冬（10月から）と前の冬の、週ごとの値段の折れ線（ビルドで描く SVG。数字は HTML の文字・role="img"・aria-label）と、直近12週の表（調査日・18L・前の週からの差）。出典の1行は「資源エネルギー庁『石油製品価格調査』をもとに作成」（政府標準利用規約の出典の書き方）
   - 見張り：scripts/mihari.mjs の毎朝の点検に「本番の灯油の値段の調査日が14日より古い（10月〜3月だけ）」を足し、古ければ mihari の issue（プロジェクトの claude/mihari-spec.md の形）
@@ -197,7 +197,7 @@
 - 順番：「灯油の値段を毎週自動で取る」のあと
 - マージ：する
 
-### [ ] トップに「◯月の計算」（月ごとに入れかわる）
+### [x] トップに「◯月の計算」（月ごとに入れかわる）（#188）
 - やること：トップの「よく使う計算」のすぐ下に、月ごとに入れかわる「◯月の計算」の節を足す
   - 月ごとの表は `src/data/kisetsu.mjs`（下の表のとおり）。ビルドした日の日本時間の月で出す（src/pages/index.mjs の pickSeason と同じ月の出し方）。毎日の作り直しで、月の変わり目は1日の朝に入れかわる
   - 形：カテゴリの目次と同じ行（toolListHtml）。絵のマスにはしない（10/27「トップは『よく使う計算』だけ絵のマス」。季節の計算の多くには絵がない）。見出しは「11月の計算」のように月の数字。説明の文は書かない
@@ -231,7 +231,7 @@
 - 読むファイル：src/pages/index.mjs・src/parts.mjs・src/tools.mjs・src/layout.mjs（spread）
 - マージ：する
 
-### [ ] 楽天の予定をカレンダーで登録できる（/point/calendar.ics）
+### [x] 楽天の予定をカレンダーで登録できる（/point/calendar.ics）（#190）
 - やること：カレンダーのファイル `/point/calendar.ics` を作り、/point/ と /point/shikumi/ に「カレンダーに入れる」のリンクを足す
   - 中身1：お買い物マラソンの回（src/data/point.mjs の POINT_EVENTS。公式で確かめた回だけが入っているデータ。終わってから90日より前の回は入れない）。題「お買い物マラソン（楽天市場）」（POINT_EVENTS の name が別ならその名前に「（楽天市場）」）。start・end は日本時間の「2026-11-04T20:00」の形（時刻の後ろに時差は書いていない）なので、+09:00 として UTC の Z で書く。DTEND は end の時刻そのまま（01:59 は 01:59）。説明は自分の言葉の短い文（上限が数字の回は「買いまわりの上限 ◯ポイント」と、エントリーが要ること）と、/point/ の URL と公式の URL。UID は回の start から作る（ビルドのたびに変わらないように）
   - 中身2：5と0のつく日（src/data/spu.mjs の POINT_DAY）。終日の予定を1つ、`RRULE:FREQ=MONTHLY;BYMONTHDAY=5,10,15,20,25,30` でくり返す。DTSTART は決まった日（2026-11-05）にする（中身と UID がビルドのたびに変わらないように）。題「5と0のつく日（楽天カード）」。説明は POINT_DAY の数字から（その日ごとのエントリーと楽天カードで払うこと・＋1倍・上限）
@@ -247,7 +247,7 @@
 - 順番：「読みものの棚をつくる」のあと（HTML 以外のファイルを書く形を同じにするため）
 - マージ：する
 
-### [ ] お買い物マラソンの開催の記録（/point/kiroku/）
+### [x] お買い物マラソンの開催の記録（/point/kiroku/）（#193）
 - やること：お買い物マラソンの終わった回を並べる記録のページを作る。中身は、見張りが用意していた夜のメモ（scripts/mihari.mjs の `MEMO.kiroku`）のとおり。そのうち大事な所：
   - 表は src/data/point.mjs の POINT_EVENTS からビルドのときに自動で作る（終わった回だけ。回が足されると、終わったあとのビルドで入る）。列は 回・期間・上限・付与日・有効期限。公式で確かめられなかった所は「—」
   - 名前とタイトルは、調べもの用ブランチ survey/suggest の survey/suggest.json（`git fetch origin survey/suggest`。11/4 にブランチがあるのを確かめた。main には入れない）で「過去」「前回」「いつ」「上限」などの候補と点数を見て決める（「次回」「予想」「スケジュール」は使わない）。ファイルが見つからなければ「お買い物マラソンの開催の記録」にする
@@ -260,3 +260,210 @@
 - 迷ったら：見張りの決まり（mihari.mjs の kirokuReady：終わった回6以上・上限が数字の回4以上）にとどかないあいだは noindex にしてサイトマップから外し、とどいたビルドで自動で外れるようにする（site-principles の「広告の審査」：中身のうすいページは育つまで noindex）。kirokuCount と kirokuReady は src/lib/ に移して、ページと mihari.mjs の両方から使ってよい。noindex のあいだも、表の見方・上限の種類（5,000・7,000・10,000）・期間の長さ・付与と期限の関係・データの確かめ方を書き、自分の文 900字を目安にする（水増しはしない）
 - 読むファイル：scripts/mihari.mjs（MEMO.kiroku・kirokuCount・kirokuReady・checkKiroku）・src/data/point.mjs・src/pages/point.mjs・src/pages/spu.mjs・docs/point.md・CLAUDE.md（ツールを1つ足す手順・公開前の決まり・文章の決まり・ページの決まり）
 - マージ：する
+
+### [x] 清掃の作業時間：作業指示書を A4 1枚で印刷する（#197）
+- やること：/seisou-jikan/ の結果の作業指示書（大きな答え・作業・面積・人数・1人あたりの表・床を人数で分けた図）を、A4 1枚に印刷できるようにする
+  - 「印刷する」のボタンを、答えが出たときだけ出る段（ちょいメモ・画像で送るの段 `#cm-bar`）に足す。押すと `window.print()`。お手本は現場手帳（src/pages/genba.mjs の `gb-print` と、ページの `css` に `@media print{@page{size:A4;margin:14mm}}` を書く形。site.css には書かない）
+  - 印刷に出すのは作業指示書だけ。ヘッダー・入力欄・本文・つぎに・フッター・広告の枠は `@media print` で出さない。白黒で読める（赤ペンの答えは黒でも読める太さ）。紙のいちばん下に小さく「サクッと計算 清掃の作業時間」とページの URL の1行（貼れる早見表と同じく、どこで作ったか分かるように）
+  - 答えが出ていないときはボタンを出さない（`hidden`）
+  - テスト：ビルドしたページにボタンと印刷の CSS が入っていること（ほかの清掃のページに入っていないこと）
+  - docs/tools.md の清掃の作業時間の行に1行
+- できあがりの条件：`npm run check` が緑。Playwright で 390px に答えを出し、`page.pdf({ format: 'A4' })` で1ページに収まり、指示書のほかの部分が出ていないこと（PDF を画像にしたものを PR に）。check-fold.py が通る（ボタンが増えても答えが1画面に見える）
+- 決まったこと：C-028（連絡板・11/12）の sakutto は「いまは仕事の道具を深くする向き（清掃の作業時間の形）」。清掃の作業時間はサイトのクリックの約半分（claude/search-data-sakutto.md の 11/11 の回：136表示・16クリック）。印刷は A4 1枚で `@media print`（現場手帳 #106・docs/tools.md の現場手帳の行）
+- 迷ったら：段がスマホ 390px で1行に収まらないときは、「印刷する」を段の下に文字のボタンで1つ（四角いボタンを横に並べない）。印刷した回数は残さない（保存は CLAUDE.md の4つの道具だけ）。指示書の見た目は画面のままで、印刷のために作り直さない
+- 読むファイル：src/pages/seisou-jikan.mjs・src/client/seisou.js・src/pages/genba.mjs（印刷の形）・src/parts.mjs（memoHtml）・docs/tools.md の清掃の作業時間と現場手帳の行
+- マージ：する
+- 足した：育てる山の補充（自動・2026-11-18）
+
+### [x] 清掃の見積もり：見積書を A4 1枚で印刷する（#204）
+- やること：/seisou-mitsumori/ の結果の見積書（1回・1か月・1年の表、清掃する月の1年の帯、1か月の税込み）を、A4 1枚に印刷できるようにする。形は前の項目「清掃の作業時間：作業指示書を A4 1枚で印刷する」と同じ（ボタンの置き方・`@media print`・紙のいちばん下の1行）
+  - 見積書の上に、印刷した日（日本時間の「2026年11月18日」の形・ブラウザの日付）を1行。宛名や会社名の欄は作らない（手で書く余白を見積書の上に少し）
+  - 紙のいちばん下に、㎡単価の目安の出どころを1行（ページの本文にある「歩掛り÷100×清掃員の全国平均の単価×経費の割合の目安」の言い方をそのまま。数字は目安と書く）
+  - テスト：ビルドしたページにボタンと印刷の CSS が入っていること・印刷した日の書き方（日付の関数を src/lib に置くならそのテスト）
+  - docs/tools.md の清掃の見積もりの行に1行
+- できあがりの条件：`npm run check` が緑。Playwright で 390px に答えを出し、`page.pdf({ format: 'A4' })` で1ページに収まる（PDF を画像にしたものを PR に）。check-fold.py が通る
+- 決まったこと：C-028（連絡板・11/12）の sakutto は「いまは仕事の道具を深くする向き（清掃の作業時間の形）」。見積もりの㎡単価の目安の出し方は claude/sakutto-handoff.md の「大事な決めごと」（歩掛り÷100×清掃員の全国平均×島根県の率のまん中）
+- 迷ったら：「見積書」の字はページの今の言い方に合わせる（正式な見積書と思わせる「御見積書」「印」の欄は作らない）。税込みの書き方は画面と同じ。ボタンの置き方は前の項目で決めた形にそろえる。印刷した日は日本時間（Asia/Tokyo）の日付で統一する（端末の時刻の帯にかかわらず）
+- 読むファイル：前の項目の PR で足した印刷の形・src/pages/seisou-mitsumori.mjs・src/client/mitsumori.js・src/lib/mitsumori.mjs・docs/tools.md の清掃の見積もりの行
+- 順番：「清掃の作業時間：作業指示書を A4 1枚で印刷する」のあと
+- マージ：する
+- 足した：育てる山の補充（自動・2026-11-18）
+
+### [x] 次亜塩素酸ナトリウムの薄め方：ボトルに貼る表示を印刷する（#207）
+- やること：/hyohakuzai/ で答えが出たら、薄めた液のボトルに貼る表示（切って貼る小さな札）を A4 1枚に並べて印刷できるようにする
+  - 札の中身：「消毒液 飲めません」・「次亜塩素酸ナトリウム 0.02％」（えらんだ濃度）・「できあがり 500ml（漂白剤 ◯ml＋水）」（今の答え）・「作った日 ＿月＿日 ＿時」（手で書く空欄。薄めた液は使うたびに作るので日付は入れない）
+  - A4 に同じ札を8枚（2列×4段）。切り取りの細い線。白黒で読める。札のすみに小さく「サクッと計算」
+  - ボタンは「表示を印刷する」を答えの段（`#cm-bar`）に1つ。印刷のときは札だけを出す（`@media print`。ページの `css` に書く。site.css には書かない）。印刷の形は「清掃の作業時間：作業指示書を A4 1枚で印刷する」と同じ
+  - テスト：札の文の作り方（濃度・できあがりの量・漂白剤の量が答えと同じ。希釈率のテストのファイルに足す）・ほかの使いみち別のページに札とボタンが出ないこと
+  - docs/tools.md の希釈率の使いみち別の行に1行
+- できあがりの条件：`npm run check` が緑。Playwright で 390px に答えを出し、`page.pdf({ format: 'A4' })` で1ページに札8枚が収まる（PDF を画像にしたものを PR に）。check-fold.py が通る
+- 決まったこと：C-028（連絡板・11/12）の sakutto は「いまは仕事の道具を深くする向き」。希釈はサイトでいちばん表示の多い入口（claude/search-data-sakutto.md の 11/11 の回：/kishaku/ 1,375表示・8クリック）で、C-026（答えのページに来る理由）の③「自分の数字が残る・持ち帰る」
+- 迷ったら：札の字は「飲めません」の1か所だけ大きく（赤ペンの色は使わない。印刷は白黒）。札の数は8枚で固定（選ぶ欄を作らない）。運営者の勤め先の話（ゴーグル・24時間）は札にも本文にも書かない（読みもの #170 で書いた）。本文の「気をつけること」と出典は、この項目では変えない（次の項目）
+- 読むファイル：src/pages/kishaku-uses.mjs（hyohakuzai）・src/data/hyohakuzai.mjs・src/client/kishaku.js・前の項目の PR で足した印刷の形・docs/tools.md の希釈率の行
+- 順番：「清掃の作業時間：作業指示書を A4 1枚で印刷する」のあと
+- マージ：する
+- 足した：育てる山の補充（自動・2026-11-18）
+
+### [x] 次亜塩素酸ナトリウムの薄め方：容器に表示する注意と宮城県の出典を足す（#210）
+- やること：/hyohakuzai/ の本文の「気をつけること」に1行と出典を1つ足す
+  - src/data/hyohakuzai.mjs の HYOHAKU_CAUTIONS に「入れた容器に、消毒液で飲めないことを書いておく」を1行
+  - HYOHAKU_CAUTION_SOURCES に「宮城県」https://www.pref.miyagi.jp/documents/3619/378518.pdf を足す（11/18 に開いて確かめた要点：薄めた消毒液を入れた容器には飲めないことが分かる表示をして、誤飲を防ぐ。時間がたつと効き目が落ちるので、作り置きせずにこまめに作って使い切る。ページの文は写さず自分の言葉で）
+  - 札の印刷（前の項目）の札の「飲めません」と、この1行が合っていることを確かめる
+  - テスト：HYOHAKU_CAUTIONS と出典の数が表に出ること（今の希釈率のテストに足す）
+  - tools.mjs の hyohakuzai の updated を作った日に
+- できあがりの条件：`npm run check` が緑。PR の出典の点検（check-links）で宮城県の PDF が通る。/hyohakuzai/ の「気をつけること」の表に1行と出典が出る
+- 決まったこと：数字・決まりは公式で確かめたものだけ、表の下に出典のリンク（CLAUDE.md のページの決まり）。C-026（答えのページに来る理由）の③で、前の項目の札と組みになる
+- 迷ったら：check-links で宮城県の PDF が 403・404 になったら、同じ中身（容器に飲めないことを表示する）の自治体か厚生労働省のページを WebSearch で探し、結果の URL から開いて確かめて差しかえる。見つからなければ1行も出典も足さずに止める（night-stopped。「しょーくんに決めてほしいこと」は「出典なしで1行を足すか」）。403・429 は消えたとは限らないので、手元で開けるならそのまま
+- 読むファイル：src/data/hyohakuzai.mjs・src/pages/kishaku-uses.mjs（hyohakuzai）・tests/kishaku.test.mjs・.github/workflows/check-links.yml
+- 順番：前の項目のあと
+- マージ：する
+- 足した：育てる山の補充（自動・2026-11-18）
+
+### [x] ふるさと納税の締め切りをカレンダーで登録できる（/furusato/calendar.ics）（#215）
+- やること：カレンダーのファイル `/furusato/calendar.ics` を作り、/furusato/shimekiri/ と /furusato/ に「カレンダーに入れる」のリンクを1行ずつ足す
+  - 中身：src/lib/furusato-tetsuzuki.mjs の `furusatoDeadlines`・`kakuteiEnd` で出す日だけ（新しく日付を書かない）。ビルドした日から見て、これから来る次の3つ（終わったものは入れず、次の年の分を入れる）
+    - 「ふるさと納税：年内の寄付の締め切り」12月31日（終日）。説明「この年の寄付として数えるのは、12月31日までに入金（クレジットカードは決済）したもの。自治体や払い方で受付の終わりが早いことがあります。」
+    - 「ふるさと納税：ワンストップ特例の申請書の必着日」翌年1月10日（終日）。説明「寄付した翌年の1月10日までに届くように出します（土日でも同じ）。」
+    - 「ふるさと納税：確定申告の期間」翌年2月16日〜`kakuteiEnd` の日（終日の期間。DTEND は終わりの日の次の日）
+    - どの説明にも「目安です。くわしくは寄付した自治体と国税庁・総務省のページで確かめてください。」と /furusato/shimekiri/ の URL
+  - 頭と形は「楽天の予定をカレンダーで登録できる（/point/calendar.ics）」と同じ（ics を作る関数をその PR で作っていれば使い回す。X-WR-CALNAME「サクッと計算 ふるさと納税の締め切り」）。UID は「furusato-<key>-<年>@sakutto-keisan.com」の形（ビルドのたびに変わらない）。Content-Type は public/_headers に行を足す
+  - リンク：「iPhone のカレンダーに入れる」（webcal://sakutto-keisan.com/furusato/calendar.ics）と「Google カレンダーに入れる」（https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fsakutto-keisan.com%2Ffurusato%2Fcalendar.ics）。説明は1行まで
+  - テスト：12月・1月5日・1月11日・3月16日にビルドしたときの中身（終わったものが入らない・次の年の分になる）・3月15日が土日の年の確定申告の終わり・ics の形
+  - docs/furusato.md に1行。tools.mjs の furusato-shimekiri の updated を作った日に
+- できあがりの条件：`npm run check` が緑。dist/furusato/calendar.ics を ics の読みこみ（Python の icalendar など）で読めて、11/18 にビルドすると 2026年12月31日・2027年1月10日・2027年2月16日〜3月15日の3つになる。/furusato/shimekiri/ と /furusato/ にリンクの行が出る
+- 決まったこと：site-principles の「楽しさで、わざわざ来てもらう」の入口「呼び戻せる入口：…カレンダーの購読（.ics。発売日・行事・期限）」と連絡板 C-016 の②。締め切りの決まりと出典は src/lib/furusato-tetsuzuki.mjs の頭の注記と src/data/furusato.mjs の FURUSATO_TETSUZUKI_SOURCES（総務省・名古屋市・函館市・国税庁。確認日 11/2〜11/9）。ふるさと納税は「目安」と書く・ポイントのお得さは書かない（CLAUDE.md のページの決まり）
+- 迷ったら：寄付メモや上限の数字は入れない（入力した数字はどこにも出さない）。返礼品や「お得」「駆けこみ」は書かない。通知（VALARM）は入れない（使う人のカレンダーの設定にまかせる）。/point/calendar.ics の PR がまだマージされていないときは止める（night-stopped。「順番」のとおり）
+- 読むファイル：src/lib/furusato-tetsuzuki.mjs・src/data/furusato.mjs（FURUSATO_TETSUZUKI_SOURCES）・src/pages/furusato-tetsuzuki.mjs（/furusato/shimekiri/）・src/pages/furusato.mjs・/point/calendar.ics の PR で足したファイル・public/_headers・docs/furusato.md
+- 順番：「楽天の予定をカレンダーで登録できる（/point/calendar.ics）」のあと
+- マージ：する
+- 足した：育てる山の補充（自動・2026-11-18）
+
+### [x] 塩分濃度と掛け率：早見表を印刷用のPDFにする（#218）
+- やること：/enbun-noudo/ と /kakeritsu/ の早見表を、ほかの貼れる早見表（割引・希釈・消毒液）と同じ形の A4 1枚の PDF にし、ページの早見表の上に「印刷用のPDF」のリンクを1行ずつ足す
+  - src/prints.mjs の `PRINTS` に2つ足す：`enbun`（題「塩の量の早見表」・path /enbun-noudo/・yearly false）と `kakeritsu`（題「掛け率の早見表」・path /kakeritsu/・yearly false）。HTML の関数は `waribikiHtml`・`kishakuHtml` と同じ形（明朝の題・細い罫線・右下のすみにサイト名と QR の印）。`printHtml` に2行
+  - 塩の量：ページの「塩の量の早見表」（水や食材 200g・500g・1L・2L × 1〜3％の塩の g）と「塩の重さとスプーンの目安」（1〜30g の12行）の2つの表を1枚に。下に「水は1ml＝1gとしています。」と、スプーンの目安の出典の名前（src/data/enbun.mjs の `ENBUN_SPOON.src`＝塩事業センター）を1行
+  - 掛け率：ページの「上代と掛け率の早見表」（上代8つ × 5・6・7・8掛けの下代）。下に「上代で売ったときの粗利率は、5掛けで50％、8掛けで20％です。」を1行
+  - 表の数字はページと同じ定数から作る：いまページの中にある早見表の定数（enbun-noudo.mjs の QUICK_BASE・QUICK_PCT・SPOON_GRAMS、kakeritsu.mjs の QUICK）を src/lib/enbun.mjs・src/lib/kakeritsu.mjs に移して export し、ページと prints.mjs の両方から読む（割引の `QUICK_PRICES` が src/lib/waribiki.mjs にあるのと同じ形）
+  - `python3 scripts/make-prints.py` で public/print/enbun.pdf・kakeritsu.pdf と src/data/prints.json を作ってコミット
+  - リンクは `printLink('enbun')`・`printLink('kakeritsu')` を、それぞれの早見表の節の頭（`${BAND}` の前。消毒液のページ kishaku-uses.mjs の `${printLink('hyohakuzai')}${Z_HYOHAKU.band}` と同じ順）に
+  - テスト：tests/prints.test.mjs はそのまま通ること（PRINTS に足せば PDF と指紋を見る）。移した定数の早見表の数字は今の tests/enbun.test.mjs・tests/kakeritsu.test.mjs のまま通ること
+  - docs/tools.md の「検索のための本文」の早見表の行（塩分濃度・掛け率）に「印刷用のPDFもある」と短く。docs/MAP.md の public/print の行は変えなくてよい（ファイルの種類は同じ）
+- できあがりの条件：`npm run check` が緑。make-prints.py が QR のかさなりで止まらずに2つの PDF を作る。PDF を画像にしたもの（2枚）を PR に。/enbun-noudo/ と /kakeritsu/ に「印刷用のPDF（A4・1枚）」のリンクが出る。check-fold.py が通る（リンクは1画面めの下なので答えの位置は変わらない）
+- 決まったこと：答えのページに来る理由の③「自分で計算できる・自分の数字が残る（残す・持ち帰る）」（連絡板 C-026）。塩分濃度はサイトで3番めに表示の多いページ（638表示・2クリック・目安25.5）、掛け率は4番め（348表示・2クリック。どちらもページのまとまりごとの表）（claude/search-data-sakutto.md の 11/11 の回）。どのページにも AI の答えでは済まないものを1つ以上：持ち帰れるもの＝印刷用の A4 の PDF、中身はサイトのデータから作り、すみにサイト名と QR（site-principles の「AIの検索の答えに負けない作り」・claude/sakutto-handoff.md の「貼れる早見表：全部のPDFのすみにサイト名とQR」）。印刷物の数字や表はサイトのデータから作り、手で打ちこまない。配るファイルには Canva の素材を入れない（site-principles の「絵と画像」）。12/1 までは「1回1つの小さな足し」はよい（連絡板 C-028）
+- 迷ったら：塩の量の2つの表が A4 1枚に収まらないときは、行の高さを小さくする（表を減らさない・字は3mm より小さくしない）。それでも入らなければスプーンの表を右の列に並べる。掛け率の表は8行で余るので、行の高さを割引の早見表くらいに大きくして見やすくする（行を足さない）。表の上の題は「塩の量の早見表」「掛け率の早見表」（ページの見出しの言葉）。用途ごとの塩の量（浅漬け・パスタなど）の表は入れない（出典のリンクが紙では押せないため）。定数の名前は、src/lib と src/client のほかのファイルと重ならないように `ENBUN_QUICK_BASE`・`KAKE_QUICK` のように頭をつける（CLAUDE.md のブラウザ用スクリプトの決まり）。定数の置き場は割引の `QUICK_PRICES`（src/lib/waribiki.mjs）の前例どおり src/lib にする（数個の数字なので client の JS はほぼ重くならない。src/client からは import しない）。docs/yomimono-neta.md の「印刷の早見表がある計算」の一覧は、この項目では変えない（docs/tools.md の1行だけ）
+- 読むファイル：src/prints.mjs・scripts/make-prints.py（頭の注記）・scripts/print-html.mjs・src/pages/enbun-noudo.mjs・src/pages/kakeritsu.mjs・src/lib/enbun.mjs・src/lib/kakeritsu.mjs・src/data/enbun.mjs（ENBUN_SPOON）・src/pages/kishaku.mjs（printLink の置き方）・tests/prints.test.mjs・tests/enbun.test.mjs・tests/kakeritsu.test.mjs・docs/tools.md の「検索のための本文」の行
+- マージ：する
+- 足した：育てる山の補充（自動・2026-11-26）
+
+### [x] 灯油代のつづけて使う：1日に使う時間を電気代の計算へ（#221）
+- やること：/touyu-dai/ を「つづけて使う」（C-027 案A）にする。答えが出たら、計算カードの中の1つめの行が「電気代の計算で、1日8時間を開く」になり、`/denki-dai/#hours=8`（1日に使う時間の欄の数字）を開く
+  - src/tools.mjs の touyu-dai に `carry: true`（kishaku・kakeritsu・seisou-jikan と同じ。コメントも同じ形で「つづけて使う（灯油代）」）
+  - src/lib/tsuzuki.mjs に `TZ_DENKI = { hours: [0, 24] }` と `touyuTsuzuki({ hours })`（`kishakuTsuzuki` と同じ形。text は「で、1日」＋「8時間」（太字の所）＋「を開く」。時間は fmt で小数2けたまで）。tests/tsuzuki.test.mjs に、ふつうの数・0・24・25・小数3けたのテスト
+  - src/client/touyu.js：答えが出たときと消えたときに1つめの行を入れかえる（src/client/kishaku.js の `carryTotal` と `tzRows` の使い方と同じ）
+  - src/client/denki.js：`#hours=<時間>` で開くと時間の欄に入れ、手で入れたのと同じく計算と案内まで動かし、すぐ # を消す（src/client/tsuzuki.mjs の受けとりの関数を使う。src/client/kakeritsu.js の受けとりと同じ形）。合わない # は何もしない。消費電力の欄が空なら答えは出ず、いつもの案内（いちばん上の空の欄＝消費電力）が出るだけでよい
+  - docs/tools.md の灯油代の節と電気代の節に1行ずつ（「灯油代の『つづけて使う』」「電気代の受けとり」。割引・希釈の行と同じ書き方）
+- できあがりの条件：`npm run check` が緑。check-flow.py と check-fold.py が通る（つづけて使うの行が計算カードに入っても答えが1画面に見える）。Playwright で 390px：/touyu-dai/ で 0.3L・8時間を入れると行が「電気代の計算で、1日8時間を開く」になり、押すと /denki-dai/ の時間の欄に 8 が入って URL から # が消える。/denki-dai/#hours=abc では何も入らない。スクショ2枚を PR に
+- 決まったこと：連絡 C-027（サイトの中の沼）の案A「数字を URL の # で引きつぎ、すぐ消す」を、よく見られるページから（claude/sakutto-handoff.md の 11/12 の「いまのこと」・しょーくん「おすすめでいいよ」）。灯油代はページのまとまりごとの表示で6番め（202表示・claude/search-data-sakutto.md の 11/11 の回）で、引き継ぎに「次の候補：レシピ・灯油代」。サイトの中だけでつなぐ（ほかのサイトへのリンクは作らない）（引き継ぎの「AIの検索の答えに負けない作り・楽しさ・買う理由・沼」）。12/1 までは C-027 のつなぎはよい（連絡板 C-028）
+- 迷ったら：渡すのは1日に使う時間だけ（灯油の量や値段は電気代の欄に合わないので渡さない）。2つめの行（セラミックヒーター）は理由の文のまま（kishaku・kakeritsu の2つめと同じ）。next の理由の文「エアコンの電気代とくらべる」は、答えがないときの文としてそのまま（変えない）。受けとりは denki.js に書くので、家電別の5ページ（/kotatsu/ など）でも # で開けば同じく入る（それでよい・行はつけない）。開いている #173（冬の家電・matsu）も src/client/denki.js をさわるので、待たずに作り、PR 本文に「#173 と src/client/denki.js が重なる。あとからマージするほうが main を取りこむ」と1行書く
+- 読むファイル：src/lib/tsuzuki.mjs・tests/tsuzuki.test.mjs・src/client/kishaku.js（carryTotal）・src/client/tsuzuki.mjs・src/client/kakeritsu.js（# の受けとり）・src/client/touyu.js・src/client/denki.js・src/parts.mjs（tsuzukiHtml）・src/tools.mjs（touyu-dai・carry のある行）・docs/tools.md の割引・希釈・掛け率の「つづけて使う」「受けとり」の行・scripts/check-flow.py・scripts/check-fold.py
+- マージ：する
+- 足した：育てる山の補充（自動・2026-11-26）
+
+### [ ] レシピの人数換算：作る分量のメモを印刷する
+- やること：/recipe/ で答えが出たら、作る分量のメモ（`#memo`。作る人数・材料ごとの作る分量）を A4 1枚に印刷できるようにする
+  - 「印刷する」のボタンを、答えが出たときだけ出る段（ちょいメモ・画像で送るの段 `#cm-bar`）に1つ。押すと `window.print()`
+  - 印刷に出すのは作る分量のメモだけ。ヘッダー・入力欄・写真の読み取り・本文・つぎに・フッター・広告の枠は `@media print` で出さない。ページの `css` に `@media print{@page{size:A4;margin:14mm}}` を書く（現場手帳 src/pages/genba.mjs と同じ。site.css には書かない）。白黒で読める。紙のいちばん下に小さく「サクッと計算 レシピの人数換算」とページの URL の1行
+  - 答えが出ていないときはボタンを出さない（`hidden`）
+  - テスト：ビルドしたページにボタンと印刷の CSS が入っていること（ほかの料理のページ /enbun-noudo/・/kondate/ に入っていないこと）
+  - docs/tools.md のレシピの行に1行
+- できあがりの条件：`npm run check` が緑。Playwright で 390px に材料5つを入れて答えを出し、`page.pdf({ format: 'A4' })` で1ページに収まり、メモのほかの部分が出ていないこと。材料20こでも1ページに収まること（PDF を画像にしたものを PR に）。check-fold.py が通る
+- 決まったこと：答えのページに来る理由の③「自分の数字が残る（持ち帰る）」（連絡板 C-026）。レシピはページのまとまりごとの表示で5番め（293表示・claude/search-data-sakutto.md の 11/11 の回）で、claude/sakutto-handoff.md に「次の候補：レシピ・灯油代」。印刷は A4 1枚で `@media print`（現場手帳 #106・docs/tools.md の現場手帳の行）。12/1 までは「仕事の道具を深くする・1回1つの小さな足し」はよい（連絡板 C-028）
+- 迷ったら：`#cm-bar` は共通部品 memoHtml（src/parts.mjs）が全ツールに出す段なので、src/parts.mjs は変えない。ボタンは src/pages/recipe.mjs か src/client/recipe.js から、レシピのページの段にだけ足し、ほかのツールのページに出ないことをテストで見る。ボタンの置き方と紙のいちばん下の1行は「清掃の作業時間：作業指示書を A4 1枚で印刷する」（PR #198）の形にそろえる。#198 がまだマージされていなければ、その PR の差分（gh api）を読んで同じ形で書き、現場手帳の印刷の形をお手本にする（#198 を待たない）。段がスマホ 390px で1行に収まらないときは、「印刷する」を段の下に文字のボタンで1つ（四角いボタンを横に並べない）。材料の名前が空の行は画面のメモと同じ書き方のまま。印刷のためにメモの見た目を作り直さない。印刷した回数は残さない（保存は CLAUDE.md の4つの道具だけ）。材料20こで1ページをこえるときは、印刷のときだけメモの行の高さと字を小さくする（字は12px より小さくしない）
+- 読むファイル：src/pages/recipe.mjs・src/client/recipe.js・src/pages/genba.mjs（印刷の形）・src/parts.mjs（memoHtml）・PR #198 の差分・docs/tools.md のレシピと現場手帳の行
+- マージ：する
+- 足した：育てる山の補充（自動・2026-11-26）
+
+### [ ] 洗濯洗剤の量：早見表を印刷用のPDFにする
+- やること：/sentaku-senzai/ の「水の量ごとの洗剤の量」の表を、ほかの貼れる早見表（割引・希釈・消毒液）と同じ形の A4 1枚の PDF にし、ページの表の上に「印刷用のPDF」のリンクを1行足す（洗濯機のそばに貼る紙）
+  - src/prints.mjs の `PRINTS` に `senzai`（題「洗剤の量の早見表」・path /sentaku-senzai/・yearly false）を足す。HTML の関数は `waribikiHtml`・`kishakuHtml` と同じ形（明朝の題・細い罫線・右下のすみにサイト名と QR の印）。`printHtml` に1行
+  - 中身：ページの表（SENZAI の洗剤 × 水30・45・55・65L の mL）。下に「単位は mL です。」と、ページの表の下の文と同じ中身の1行（アタックZEROは花王の水量ごとの表の量、ほかはボトルの表示の割合で出した量。ドラム式・すすぎ1回はボトルの表示を優先）と、出典の1行（SENZAI の洗剤ごとにメーカーの名前と url を「https://」を外して並べ、最後に「2026年10月28日に確かめた」のように SENZAI_CHECKED から確認日。手で打ちこまない）
+  - 表の数字はページと同じ定数から作る：sentaku-senzai.mjs の QUICK_WATER を、すでにある src/lib/senzai.mjs に足して export し、ページと prints.mjs の両方から読む（割引の `QUICK_PRICES` が src/lib/waribiki.mjs にあるのと同じ形）。1マスの量は、すでにある src/lib/senzai.mjs に洗剤1つと水の量から量を出す小さな関数（ページの `one()` と同じ引数で `senzai()` を呼ぶもの。名前は `senzaiOf` など、ほかのファイルと重ならないもの）を置き、ページの `one()` と prints.mjs の両方から使う
+  - `python3 scripts/make-prints.py` で public/print/senzai.pdf と src/data/prints.json を作ってコミット
+  - リンクは `printLink('senzai')` を、節 quick の頭（`${BAND}` の前。消毒液のページ kishaku-uses.mjs の `${printLink('hyohakuzai')}${Z_HYOHAKU.band}` と同じ順）に
+  - テスト：tests/prints.test.mjs はそのまま通ること（PRINTS に足せば PDF と指紋を見る）。移した定数の早見表の数字は今の tests/senzai.test.mjs のまま通ること
+  - docs/tools.md には洗濯洗剤の行がないので、「検索のための本文」の行に「洗濯洗剤の量の早見表は印刷用のPDFもある」と短く
+- できあがりの条件：`npm run check` が緑。make-prints.py が QR のかさなりで止まらずに PDF を作る。PDF を画像にしたものを PR に（付けられないときは、手元で見た結果を PR の本文に）。/sentaku-senzai/ に「印刷用のPDF（A4・1枚）」のリンクが出る。check-fold.py が通る（リンクは1画面めの下なので答えの位置は変わらない）
+- 決まったこと：答えのページに来る理由の③「自分で計算できる・自分の数字が残る（残す・持ち帰る）」を、表示の多い答えのページから順に（連絡板 C-026）。洗濯洗剤はページのまとまりごとの表示で7番め（156表示・claude/search-data-sakutto.md の 11/11 の回）で、上の6番めまでは印刷・つづけて使うが済むか山にある。どのページにも AI の答えでは済まないものを1つ以上：持ち帰れるもの＝印刷用の A4 の PDF、中身はサイトのデータから作り、すみにサイト名と QR（site-principles の「AIの検索の答えに負けない作り」・claude/sakutto-handoff.md の「貼れる早見表：全部のPDFのすみにサイト名とQR」）。印刷物の数字や表はサイトのデータから作り、手で打ちこまない。配るファイルには Canva の素材を入れない（site-principles の「絵と画像」）
+- 迷ったら：洗剤名は SENZAI の name のまま（短くしない）。表は行が少なく余るので、行の高さを割引の早見表くらいに大きくして見やすくする（行や列を足さない）。洗剤の商品の写真やロゴは入れない（字だけ）。題は「洗剤の量の早見表」。定数の名前は src/lib と src/client のほかのファイルと重ならないように `SENZAI_QUICK_WATER` のように頭をつける（CLAUDE.md のブラウザ用スクリプトの決まり。src/client からは import しない）。「塩分濃度と掛け率：早見表を印刷用のPDFにする」の PR がまだマージされていなければ、その PR の差分（gh api）を読んで同じ形で書き、PR 本文に「#◯ と src/prints.mjs・src/data/prints.json が重なる。あとからマージするほうが main を取りこみ、make-prints.py を動かし直す」と1行書く（待たない）
+- 読むファイル：src/prints.mjs・scripts/make-prints.py（頭の注記）・scripts/print-html.mjs・src/pages/sentaku-senzai.mjs・src/lib/senzai.mjs・src/data/senzai.mjs・src/pages/kishaku-uses.mjs（printLink の置き方）・tests/prints.test.mjs・tests/senzai.test.mjs・docs/tools.md の「検索のための本文」の行
+- 順番：「塩分濃度と掛け率：早見表を印刷用のPDFにする」のあと
+- マージ：する
+- 足した：育てる山の補充（自動・2026-12-01）
+
+### [ ] 灯油代：18Lが何日もつかの早見表を印刷用のPDFにする
+- やること：/touyu-dai/ の「18Lが何日もつかの早見表」と「ファンヒーターの1時間の灯油」の2つの表を、A4 1枚の PDF にし、早見表の上に「印刷用のPDF」のリンクを1行足す（ファンヒーターのそばに貼る紙）。形は前の項目「洗濯洗剤の量：早見表を印刷用のPDFにする」と同じ
+  - src/prints.mjs の `PRINTS` に `touyu`（題「18Lが何日もつかの早見表」・path /touyu-dai/・yearly false）。`printHtml` に1行
+  - 中身：ページの表（1時間の灯油 0.1・0.2・0.3・0.5L × 1日4・8・12時間の日数）と、その下の表（TOUYU_HEATERS の大きさ・強・弱）。下に「1時間の灯油は、説明書の燃料消費量です。」と、出典の1行（「ダイニチ」と TOUYU_HEATERS の url を重ねずに「https://」を外して並べ、確認日を付ける）。確認日は、TOUYU_HEATERS にその項目がないので、src/data/touyu.mjs の頭の注記の「10/21 にメーカー…のページで確かめた」から `TOUYU_HEATERS_CHECKED = '2026-10-21'` を src/data/touyu.mjs に足して、そこから書く（ページの出典の表示は変えない）。灯油の値段は入れない（毎週変わるので紙に残さない。日数は値段で変わらない）
+  - 表の数字はページと同じ定数から作る：touyu-dai.mjs の QUICK_LPH・QUICK_HOURS を src/lib/touyu.mjs に移して export し、ページと prints.mjs の両方から読む。日数は `touyu()` の canDays（ページと同じ）
+  - `python3 scripts/make-prints.py` で public/print/touyu.pdf と src/data/prints.json を作ってコミット
+  - リンクは `printLink('touyu')` を、src/pages/touyu-dai.mjs の節 days の頭（`${BAND}` の前）に
+  - 変えるファイルは src/prints.mjs・src/lib/touyu.mjs・src/data/touyu.mjs・src/pages/touyu-dai.mjs・public/print/touyu.pdf・src/data/prints.json・テスト・docs/tools.md だけ。src/client/ のファイルは変えない
+  - テスト：tests/prints.test.mjs はそのまま通ること。移した定数の早見表の数字は今の tests/touyu.test.mjs のまま通ること。印刷の HTML に値段（「円」）が入っていないこと
+  - docs/tools.md の灯油代の節に1行
+- できあがりの条件：`npm run check` が緑。make-prints.py が QR のかさなりで止まらずに PDF を作る。PDF を画像にしたものを PR に（付けられないときは、手元で見た結果を PR の本文に）。/touyu-dai/ に「印刷用のPDF（A4・1枚）」のリンクが出る。check-fold.py が通る
+- 決まったこと：連絡板 C-026 の③（持ち帰る）。灯油代はページのまとまりごとの表示で6番め（202表示）で、検索語「灯油18リットル 何日もつ」は上位20の5番め（11表示）（claude/search-data-sakutto.md の 11/11 の回）。持ち帰れるもの＝印刷用の A4 の PDF・すみにサイト名と QR・数字はサイトのデータから（site-principles の「AIの検索の答えに負けない作り」「絵と画像」）
+- 迷ったら：2つの表が A4 1枚に収まらないときは行の高さを小さくする（表を減らさない・字は3mm より小さくしない）。それでも入らなければファンヒーターの表を右の列に並べる。ダイニチの型番は表のとおり書く（ほかのメーカーを足さない）。定数の名前は `TOUYU_QUICK_LPH`・`TOUYU_QUICK_HOURS` のように頭をつける（src/client からは import しない）。開いている #173（冬の家電・matsu）は src/data/denki.mjs などで、このファイルとは重ならない
+- 読むファイル：src/prints.mjs・scripts/make-prints.py（頭の注記）・src/pages/touyu-dai.mjs・src/lib/touyu.mjs・src/data/touyu.mjs（TOUYU_HEATERS）・tests/prints.test.mjs・tests/touyu.test.mjs・前の項目の PR で足した印刷の形・docs/tools.md の灯油代の節
+- 順番：「洗濯洗剤の量：早見表を印刷用のPDFにする」（同じ src/prints.mjs・src/data/prints.json）と「灯油代のつづけて使う：1日に使う時間を電気代の計算へ」（同じ docs/tools.md の灯油代の節）の両方のあと
+- マージ：する
+- 足した：育てる山の補充（自動・2026-12-01）
+
+### [ ] めんつゆの薄め方：つけつゆの量ごとの早見表を足して、印刷用のPDFにする
+- やること：/mentsuyu/ に「つけつゆの量ごとの、つゆと水」の早見表を1つ足し、その表と今の「濃縮ごとの割合」の表を A4 1枚の PDF にして、早見表の上に「印刷用のPDF」のリンクを1行足す（冷蔵庫に貼る紙）。形はほかの貼れる早見表（割引・希釈・消毒液）と同じ
+  - 新しい表：できあがり（つけつゆ）100・200・300・400・500ml × 2倍・3倍・4倍濃縮の「つゆ◯ml・水◯ml」。数字は src/lib/kishaku.mjs の `dilute({ ratio, amount })` と `volumeText` で作る（手で打たない）。たとえば3倍濃縮の400mlは「つゆ133ml・水267ml」（ページの「使う場面の例」の約133ml・約267mlと同じ）。割合はページの「濃縮ごとの割合」のつけつゆの列（2倍1：1・3倍1：2・4倍1：3）と同じで、かけつゆの量は表に入れない
+  - 置き場所：src/pages/kishaku-uses.mjs の mentsuyu の body の、節 table（濃縮ごとの割合）のすぐ下に新しい節（id は `quick`、見出しは「つけつゆの量ごとの、つゆと水」）。新しい節は表だけ（表の下に文を足さない。すぐ上の節に「割合は『つゆ：水』です。かけつゆや煮物の割合は製品で違うので…」の文がすでにある）
+  - 表の量と倍率は定数にして src/lib/kishaku.mjs に export する（`TSUYU_QUICK_AMOUNTS = [100, 200, 300, 400, 500]`・`TSUYU_QUICK_RATIOS = [2, 3, 4]`）。ページと src/prints.mjs の両方から読む（割引の `QUICK_PRICES` が src/lib/waribiki.mjs にあるのと同じ形。src/client からは import しない）
+  - src/prints.mjs の `PRINTS` に `mentsuyu`（題「めんつゆの早見表」・path /mentsuyu/・yearly false）。`printHtml` に1行。紙の中身は「濃縮ごとの割合」の表と新しい表の2つ、下に「割合は『つゆ：水』です。かけつゆや煮物の割合は製品で違うので、ボトルの表示を見てください。」の1行（ページの文と同じ中身）
+  - `python3 scripts/make-prints.py` で public/print/mentsuyu.pdf と src/data/prints.json を作ってコミット
+  - リンクは `printLink('mentsuyu')` を新しい節の頭に（kishaku-uses.mjs の `${printLink('hyohakuzai')}${Z_HYOHAKU.band}` と同じ置き方）
+  - テスト：新しい表の15マスのうち、3倍400ml＝つゆ133ml・水267ml、2倍100ml＝つゆ50ml・水50ml、4倍500ml＝つゆ125ml・水375ml をテストで確かめる（tests/kishaku.test.mjs）。tests/prints.test.mjs はそのまま通ること
+  - tools.mjs の mentsuyu の updated を作った日に。docs/tools.md の使いみち別のページの行（14行目あたり）に「めんつゆは、つけつゆの量ごとの早見表と印刷用のPDFもある」と短く
+- できあがりの条件：`npm run check` が緑（verify-dist の本文の字数・説明文の点検も）。make-prints.py が QR のかさなりで止まらずに PDF を作る。PDF を画像にしたものを PR に（付けられないときは、手元で見た結果を PR の本文に）。/mentsuyu/ に新しい表と「印刷用のPDF（A4・1枚）」のリンクが出る。check-fold.py が通る（表は1画面めの下なので答えの位置は変わらない）
+- 決まったこと：答えのページに来る理由の③「自分で計算できる・自分の数字が残る（残す・持ち帰る）」を、表示の多い答えのページから順に（連絡板 C-026）。めんつゆはページのまとまりごとの表示で9番め（109表示・claude/search-data-sakutto.md の 11/11 の回）で、上の8番めまでは印刷・つづけて使うが済むか山にある。具体的な数字で調べる人のために役に立つ早見表を置き、表の数字はテストで確かめる（docs/tools.md の「ツールえらびと検索のための本文」・CLAUDE.md の「早見表の数字はテストで確かめる」）。持ち帰れるもの＝印刷用の A4 の PDF・すみにサイト名と QR・数字はサイトのデータから・配るファイルに Canva の素材を入れない（site-principles の「AIの検索の答えに負けない作り」「絵と画像」・claude/sakutto-handoff.md の「貼れる早見表：全部のPDFのすみにサイト名とQR」）
+- 迷ったら：表の量は100〜500mlの5行だけ（1人分の量は書かない。人数の言いかえは「使う場面の例」のとおりレシピの人数換算へ）。表の形は「量」の列のあとに2倍・3倍・4倍の3列で、1マスに「つゆ◯ml 水◯ml」の2行（スマホ 390px で横にはみ出すときは、マスの中を2行にして列はへらさない）。45ml以下でも大さじ・小さじは表に入れない（計算の答えだけ）。題は「めんつゆの早見表」。2つの表が A4 1枚に余るときは行の高さを大きくして見やすくする（行を足さない）。同じ kishaku-uses.mjs の hyohakuzai と ekihi のところは変えない。新しい節は字数を満たすための書き足しにしない（表だけ。本文の文は変えない）
+- 読むファイル：src/pages/kishaku-uses.mjs（mentsuyu と hyohakuzai の printLink の置き方）・src/lib/kishaku.mjs（dilute・volumeText・QUICK_RATIOS）・src/prints.mjs・scripts/make-prints.py（頭の注記）・tests/kishaku.test.mjs・tests/prints.test.mjs・前の印刷の項目（洗濯洗剤・灯油代）の PR で足した形・docs/tools.md の14行目あたり
+- 順番：「灯油代：18Lが何日もつかの早見表を印刷用のPDFにする」のあと（同じ src/prints.mjs・src/data/prints.json）
+- マージ：する
+- 足した：育てる山の補充（自動・2026-12-04）
+
+### [ ] パーセントの計算のつづけて使う：数と％を割引計算へ
+- やること：/percent/ を「つづけて使う」（C-027 案A）にする。答えが出たら、計算カードの中の1つめの行が「割引計算で、200円の15％オフを開く」になり、`/waribiki/#price=200&rate=15`（もとの数を値段、割合を割引の率に）を開く
+  - src/tools.mjs の percent に `carry: true`（kishaku・kakeritsu・seisou-jikan と同じ。コメントも同じ形で「つづけて使う（パーセント）」）。next の文は変えない（「その％で、割引後の値段を出す」が答えのないときの文）
+  - src/lib/tsuzuki.mjs に `TZ_WARIBIKI = { price: [0, 999999999], rate: [0, 100] }` と `percentTsuzuki({ base, pct })`（`kishakuTsuzuki` と同じ形。text は「で、」＋「200円」（赤ペン）＋「の」＋「15％オフ」（赤ペン）＋「を開く」。数は fmt）。base か pct が範囲の外（0・100％をこえる・小数3けた以上）なら null（理由の文のまま）。tests/tsuzuki.test.mjs に、ふつうの数・pct 0・pct 100・pct 150・小数3けた・base 0 のテスト
+  - src/client/percent.js：答えが出たとき（どの欄が答えでも、もとの数と割合がそろったとき）と消えたときに1つめの行を入れかえる（src/client/kishaku.js の `tzRows` の使い方と同じ）
+  - src/client/waribiki.js：`#price=…&rate=…` で開くと、値段の欄と割引の率の欄に入れ、手で入れたのと同じく計算と案内まで動かし、すぐ # を消す（src/client/kakeritsu.js の `tzTake`・`tzLater`・`tzFill` と同じ形）。率の欄に入れれば、10・20・30・40・50 のときは今の作りどおり付箋に印がつく（新しい作りを足さない）。合わない # は何もしない。2つくらべる・2段の割引の欄には入れない
+  - docs/tools.md のパーセントの節（「## パーセント /percent/」）に「パーセントの『つづけて使う』」を1行、割引の受けとりは割引の「つづけて使う」の行（20行目あたり）のすぐ下に1行（希釈・掛け率の行と同じ書き方）
+- できあがりの条件：`npm run check` が緑。check-flow.py と check-fold.py が通る（つづけて使うの行が計算カードに入っても答えが1画面に見える）。Playwright で 390px：/percent/ で 200・15 を入れると行が「割引計算で、200円の15％オフを開く」になり、押すと /waribiki/ の値段に 200・率に 15 が入って答え（170円）が出て、URL から # が消える。/percent/ で割合 150 のときは理由の文のまま。/waribiki/#price=abc では何も入らない。スクショ2枚を PR に
+- 決まったこと：連絡 C-027（サイトの中の沼）の案A「数字を URL の # で引きつぎ、すぐ消す」を、よく見られるページから（claude/sakutto-handoff.md の 11/12 の「いまのこと」・しょーくん「おすすめでいいよ」）。パーセントはトップの「よく使う計算」の3番め（tools.mjs の pick 3）で、ページの表示は13番め（81表示・claude/search-data-sakutto.md の 11/11 の回）。サイトの中だけでつなぐ（ほかのサイトへのリンクは作らない）。計算のつづきに数字を渡すときは URL の # で、受けとったらすぐ消す（claude/sakutto-handoff.md の「大事な決めごと」）
+- 迷ったら：渡すのは「もとの数」と「割合」だけ（「その数」は渡さない）。割合が100をこえる・0のときは行を理由の文のままにする（割引の率にならないため）。答えの欄が割合（pct）で 33.3333 のように小数3けた以上になったときは null で理由の文のまま（丸めて渡さない）。もとの数に「円」をつけてよい（行き先が割引計算なので）。2つめの行（消費税）は理由の文のまま（kishaku・kakeritsu の2つめと同じ）。割引の率ごとのページ（/waribiki/15/ など）には受けとりを足さない（/waribiki/ だけ。率ごとのページは 12/1 のくらべのあとで扱いを決めるもの＝claude/search-recovery-2026-11.md）。TZ_WARIBIKI の price の上限は、今の割引計算の入力が受けつける範囲より大きくしない（src/lib/waribiki.mjs を見て、上限があればそれに合わせる）。ブラウザ用スクリプトの決まりのとおり、新しい関数・定数の名前は src/lib と src/client のほかのファイルと重ねない
+- 読むファイル：src/lib/tsuzuki.mjs・tests/tsuzuki.test.mjs・src/client/tsuzuki.mjs・src/client/kishaku.js（tzRows）・src/client/kakeritsu.js（# の受けとり）・src/client/percent.js・src/client/waribiki.js・src/lib/waribiki.mjs（calcDiscount の範囲）・src/parts.mjs（tsuzukiHtml）・src/tools.mjs（percent・carry のある行）・docs/tools.md の希釈・掛け率の「つづけて使う」「受けとり」の行・scripts/check-flow.py・scripts/check-fold.py
+- 順番：「灯油代のつづけて使う：1日に使う時間を電気代の計算へ」のあと（同じ src/lib/tsuzuki.mjs・tests/tsuzuki.test.mjs・src/tools.mjs）
+- マージ：する
+- 足した：育てる山の補充（自動・2026-12-04）
+
+### [ ] 液体肥料の薄め方：早見表を印刷用のPDFにする
+- やること：/ekihi/ の「倍率ごとの量」と「植物ごとの倍率」の2つの表を A4 1枚の PDF にし、「倍率ごとの量」の表の上に「印刷用のPDF」のリンクを1行足す（物置やじょうろのそばに貼る紙）。形は前の項目「めんつゆの薄め方：つけつゆの量ごとの早見表を足して、印刷用のPDFにする」と同じ
+  - src/prints.mjs の `PRINTS` に `ekihi`（題「液体肥料の早見表」・path /ekihi/・yearly false）。`printHtml` に1行
+  - 「倍率ごとの量」の表は、いま HTML に数字を直接書いている（250・500・1000・2000倍 × 水1L・2L・10L）。これを定数 `EKIHI_QUICK_RATIOS = [250, 500, 1000, 2000]`・`EKIHI_QUICK_WATER = [1000, 2000, 10000]` にして src/lib/kishaku.mjs に export し、マスの量は `volumeText(dilute({ ratio, amount: water, from: 'water' }).concentrate)` で作る（ページと prints.mjs の両方から読む。src/client からは import しない）。作った量は今の表の12マスと同じ文字になる（4ml・8ml・40ml／2ml・4ml・20ml／1ml・2ml・10ml／0.5ml・1ml・5ml。12/4 に main で確かめた）
+  - 「植物ごとの倍率」の表も紙に入れ、下にページと同じ「ハイポネックス原液の目安です。ほかの肥料は、製品の表示の倍率で計算してください。」と、出典の1行（ハイポネックスジャパンと、ページの出典の URL を「https://」を外して）。表の中身はページの4行と同じ。植物の表は今のままページの HTML でよいが、紙とページで同じ文字にするため、行の並びと出典（名前「ハイポネックスジャパン」と URL）を定数（`EKIHI_PLANTS`・`EKIHI_PLANTS_SRC`）にして src/lib/kishaku.mjs に置き（DOM なし）、ページと prints.mjs の両方から読む（src/pages/kishaku-uses.mjs に置かない＝kishaku-uses.mjs は printLink のために src/prints.mjs を読むので、prints.mjs から読むと循環 import になる）
+  - `python3 scripts/make-prints.py` で public/print/ekihi.pdf と src/data/prints.json を作ってコミット
+  - リンクは `printLink('ekihi')` を、ekihi の節 table の頭（`${Z_EKIHI.band}` の前。hyohakuzai と同じ置き方）に
+  - テスト：tests/kishaku.test.mjs に、定数から作った12マスが上の数字と同じこと。tests/prints.test.mjs はそのまま通ること
+  - tools.mjs の ekihi の updated を作った日に。docs/tools.md の使いみち別のページの行に「液体肥料も印刷用のPDFがある」と短く（めんつゆの項目で足した書き方にそろえる）
+- できあがりの条件：`npm run check` が緑。make-prints.py が QR のかさなりで止まらずに PDF を作る。PDF を画像にしたものを PR に（付けられないときは、手元で見た結果を PR の本文に）。/ekihi/ に「印刷用のPDF（A4・1枚）」のリンクが出て、表の数字は前と同じ。check-fold.py が通る
+- 決まったこと：連絡板 C-026 の③（持ち帰る）を、表示の多い答えのページから順に。液体肥料はページの表示で15番め（55表示・claude/search-data-sakutto.md の 11/11 の回の「ページ」の表）。持ち帰れるもの＝印刷用の A4 の PDF・すみにサイト名と QR・数字はサイトのデータから・配るファイルに Canva の素材を入れない（site-principles の「AIの検索の答えに負けない作り」「絵と画像」・claude/sakutto-handoff.md の「貼れる早見表」）。早見表の数字はテストで確かめる（CLAUDE.md）。8月・9月の「◯月の計算」に入っているページ（src/data/kisetsu.mjs）
+- 迷ったら：ページの見た目と文は変えない（表の数字を定数から作るだけ）。作った量が今の表と1マスでもちがったら、ページの表示を変えずに止める（night-stopped。ちがうマスを報告に書く）。肥料の商品の写真やロゴは入れない（字だけ）。ハイポネックスのほかのメーカーの倍率は足さない。題は「液体肥料の早見表」。2つの表が A4 1枚に余るときは行の高さを大きくして見やすくする（行を足さない）。同じ kishaku-uses.mjs の mentsuyu と hyohakuzai のところは変えない
+- 読むファイル：src/pages/kishaku-uses.mjs（ekihi・hyohakuzai の printLink の置き方）・src/lib/kishaku.mjs（dilute・volumeText）・src/prints.mjs・scripts/make-prints.py（頭の注記）・tests/kishaku.test.mjs・tests/prints.test.mjs・前の項目（めんつゆ）の PR で足した形・docs/tools.md の14行目あたり
+- 順番：「めんつゆの薄め方：つけつゆの量ごとの早見表を足して、印刷用のPDFにする」のあと（同じ src/pages/kishaku-uses.mjs・src/prints.mjs・src/data/prints.json）
+- マージ：する
+- 足した：育てる山の補充（自動・2026-12-04）

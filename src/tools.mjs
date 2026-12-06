@@ -353,6 +353,7 @@ export const TOOLS = [
     updated: '2026-10-29',
     related: ['denki-dai', 'oil-heater', 'ceramic-heater', 'warikan'],
     next: [['denki-dai', 'エアコンの電気代とくらべる'], ['ceramic-heater', '電気のヒーターの電気代とくらべる']],
+    carry: true, // つづけて使う（灯油代・#221）：1つめの next に1日に使う時間を渡す
   },
   {
     slug: 'sentaku-senzai',
@@ -476,7 +477,7 @@ export const TOOLS = [
     parent: 'kishaku',
     short: 'ハイターで0.02％・0.1％の消毒液を作る量',
     published: true,
-    updated: '2026-10-31',
+    updated: '2026-12-01',
     related: ['kishaku', 'mentsuyu', 'genba', 'ekihi'],
     next: [['genba', '現場ごとの薄め方を、手帳に残す'], ['kishaku', 'ほかの洗剤も、何倍かで薄める']],
   },
@@ -746,7 +747,7 @@ export const TOOLS = [
     short: '出す申請書の数と、添えるコピー・期限',
     published: true,
     updated: '2026-10-29',
-    related: ['furusato-shimekiri', 'furusato-memo', 'furusato', 'furusato-jougen'],
+    related: ['furusato-shimekiri', 'furusato-memo', 'furusato-hikkoshi', 'furusato', 'furusato-jougen'],
     next: [['furusato-shimekiri', '申請書の期限まで、あと何日か出す'], ['furusato-memo', '寄付の記録と、自治体の数をつける']],
   },
   {
@@ -758,8 +759,8 @@ export const TOOLS = [
     category: 'furusato',
     short: '年内の寄付と申請書の期限まで、あと何日か',
     published: true,
-    updated: '2026-10-29',
-    related: ['furusato-onestop', 'furusato-memo', 'furusato', 'nissu'],
+    updated: '2026-12-02',
+    related: ['furusato-onestop', 'furusato-memo', 'furusato-hikkoshi', 'furusato', 'nissu'],
     next: [['furusato-onestop', '出す申請書の数と、添えるコピーを確かめる'], ['furusato-memo', '寄付の記録と、残りの枠をつける']],
   },
   {
@@ -774,6 +775,20 @@ export const TOOLS = [
     updated: '2026-10-31',
     related: ['furusato', 'furusato-shimekiri', 'furusato-onestop', 'furusato-memo'],
     next: [['furusato', '今年の上限の目安を出す'], ['furusato-shimekiri', '年内の寄付と申請書の期限を確かめる']],
+  },
+  // 12/1：引っ越し（10/23 の検索候補の調べ「ふるさと納税 引っ越し」「住所変更」）
+  {
+    slug: 'furusato-hikkoshi',
+    path: '/furusato/hikkoshi/',
+    name: 'ふるさと納税で引っ越したら',
+    ogTitle: 'ふるさと納税で\n引っ越したら',
+    more: true,
+    category: 'furusato',
+    short: '住民税が減る市区町村と、住所変更の届け出',
+    published: true,
+    updated: '2026-12-01',
+    related: ['furusato-onestop', 'furusato-shimekiri', 'furusato-memo', 'furusato'],
+    next: [['furusato-onestop', '出す申請書の数と、添えるコピーを確かめる'], ['furusato-shimekiri', '年内の寄付と申請書の期限を確かめる']],
   },
   // 第3弾（10/22）：返礼品。楽天市場の商品検索APIでビルドのときに取る。キーが入って HENREIHIN_LIVE にするまでは公開しない
   {
@@ -869,6 +884,21 @@ export const TOOLS = [
     updated: '2026-10-29',
     related: ['point', 'point-shikumi', 'waribiki', 'shohizei'],
     next: [['point', '買いまわりの特典の目安を出す'], ['point-amazon', '同じ買い物で、Amazonとくらべる']],
+  },  // #193 お買い物マラソンの開催の記録（終わった回の表。POINT_EVENTS からビルドのときに作る）。名前は検索候補「お買い物マラソン 過去」「一覧」「前回」から
+  // 計算のツールではないので noCalc（サイトの「◯の計算ツール」の数に入れない）。終わった回6以上・上限が数字の回4以上になるまでは noindex（src/lib/kiroku.mjs の kirokuReady）
+  {
+    slug: 'point-kiroku',
+    path: '/point/kiroku/',
+    name: 'お買い物マラソンの過去の開催一覧',
+    ogTitle: 'お買い物マラソンの\n過去の開催一覧',
+    category: 'point',
+    parent: 'point',
+    noCalc: true,
+    short: '終わった回の期間・上限・付与日・有効期限',
+    published: true,
+    updated: '2026-11-23',
+    related: ['point', 'point-spu', 'point-shikumi', 'point-taishou'],
+    next: [['point', '同じ上限で、買いまわりの特典の目安を出す'], ['point-spu', '使っているサービスから、倍率を出す']],
   },
 ];
 
@@ -876,7 +906,7 @@ export const publishedTools = () => TOOLS.filter((t) => t.published);
 export const toolBySlug = (slug) => TOOLS.find((t) => t.slug === slug);
 
 // 説明文（meta description）に書く計算ツールの数。返礼品の一覧は、毎日のデータで出たり消えたりするので数えない
-export const CALC_COUNT = TOOLS.filter((t) => t.published && !t.slug.startsWith('furusato-henreihin')).length;
+export const CALC_COUNT = TOOLS.filter((t) => t.published && !t.noCalc && !t.slug.startsWith('furusato-henreihin')).length;
 // いちばん新しいツールの更新日（YYYY-MM-DD）
 export const LAST_UPDATED = TOOLS.filter((t) => t.published).map((t) => t.updated).sort().at(-1);
 export const toolUrl = (t) => t.path || `/${t.slug}/`;

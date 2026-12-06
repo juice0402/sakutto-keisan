@@ -7,6 +7,8 @@ import { fix, fmt } from './number.mjs';
 
 export const KAKE_FIELDS = ['jodai', 'rate', 'gedai'];
 export const KAKE_TILES = [50, 60, 70, 80]; // 5掛け〜8掛け
+// 早見表の上代（ページと印刷用のPDFの両方。数字は tests/kakeritsu.test.mjs）
+export const KAKE_QUICK = [1000, 2000, 3000, 5000, 10000, 1980, 2980, 4980];
 
 /** 掛け率の書き方をそろえる：0.6 → 60、6 → 60（6掛け）、6.5 → 65、60 → 60（％） */
 export function kakePct(v) {

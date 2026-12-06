@@ -1,5 +1,5 @@
 import { parseNum, fmt } from '../lib/number.mjs';
-import { dilute, ratioFromPercent, ratioFromParts, waterPart, volumeText, spoonText, capText, mlValue, literText } from '../lib/kishaku.mjs';
+import { dilute, ratioFromPercent, ratioFromParts, waterPart, volumeText, spoonText, capText, mlValue, literText, bottleTag } from '../lib/kishaku.mjs';
 import { $, enterToNext, numericOnly, tidyOnBlur, focusHints } from './ui.mjs';
 import { choiMemo } from './choimemo.mjs';
 import { imgBottle } from './share-img.mjs';
@@ -26,6 +26,16 @@ const val = (id) => parseNum($(id).value);
 const memo = choiMemo('kishaku.png');
 // つづけて使う②（#168）：希釈率の計算から次亜塩素酸ナトリウムの薄め方へ、できあがりの量を渡す（#total=…）。受けとるのは /hyohakuzai/ だけ
 const kishakuCarried = $('cm-bar') && $('cm-bar').dataset.tool === 'hyohakuzai' ? tzTake(TZ_HYOHAKU) : null;
+// ボトルに貼る表示（#207・/hyohakuzai/ だけ）：答えが出たら「表示を印刷する」を出し、札8枚に濃度とできあがりの量を入れる
+const TAG_BTN = $('hl-print');
+function setTags(res, ratio) {
+  if (!TAG_BTN) return;
+  TAG_BTN.hidden = !(res && res.total > 0);
+  if (TAG_BTN.hidden) return;
+  const t = bottleTag(val('src') / ratio, res);
+  document.querySelectorAll('.hl-pct').forEach((el) => { el.textContent = t.pct; });
+  document.querySelectorAll('.hl-made').forEach((el) => { el.textContent = t.made; });
+}
 const carryTotal = (res) => tzRows({ 'tz-hyohakuzai': res ? kishakuTsuzuki({ total: parseNum($('v-total').value) }) : null });
 // 薄め方の欄（ページの上から順。Enter で次の欄へ進む順番になる）
 const RATIO_IDS = [...document.querySelectorAll('#calc input')].map((el) => el.id).filter((id) => ['ratio', 'pc', 'pw', 'src', 'target'].includes(id));
@@ -111,6 +121,7 @@ function update() {
   // 入力まちがいの印・えらんでいるマス
   memo(null);
   carryTotal(null);
+  setTags(null);
   RATIO_IDS.forEach((id) => $(`f-${id}`).classList.toggle('has-error', rr.field === id));
   AMOUNTS.forEach((k) => $(`f-${k}`).classList.toggle('has-error', k === basis && (Number.isNaN(amt) || amt === 0)));
   const custom = $(CUSTOM).value !== '';
@@ -136,6 +147,7 @@ function update() {
   drawBottle(res);
   showAmounts(res);
   carryTotal(res);
+  setTags(res, rr.ratio);
   const way = how === 'parts' || C.label === 'parts' ? `${partsText(rr.ratio)}で` : `${bottleLabel(rr.ratio)}に`;
   const v = { total: volumeText(res.total), conc: volumeText(res.concentrate), water: volumeText(res.water) };
   const ask = { total: `できあがり${v.total}を`, conc: `${CONC}${v.conc}を`, water: `水${v.water}で` }[basis];
@@ -210,6 +222,8 @@ $('clear').addEventListener('click', () => {
   fitCustom();
   update();
 });
+// 表示を印刷する（#207）：札だけを A4 1枚に（ページの CSS の @media print）。押した回数は残さない
+if (TAG_BTN) TAG_BTN.addEventListener('click', () => window.print());
 enterToNext([...ratioInputs, $('v-total')]);
 enterToNext([$('v-conc')]);
 enterToNext([$('v-water')]);
