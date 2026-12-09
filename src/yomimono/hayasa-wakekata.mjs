@@ -4,7 +4,6 @@
 import { section } from '../layout.mjs';
 import { band } from '../zukai.mjs';
 import { seisou, minText, SEISOU_WORKS, SEISOU_SRC } from '../lib/seisou.mjs';
-import { ROUMU_TANKA } from '../data/seisou-tanka.mjs';
 import { fix, fmt } from '../lib/number.mjs';
 
 /** 1人で area ㎡を受けもったときの分（1分未満は切り上げ。清掃の作業時間の計算と同じ） */
@@ -171,6 +170,6 @@ ${section(
     { q: '2人で掃除すると何時間で終わりますか？', a: `<p>速さを分け合ってそろえたときは、全体の面積 ÷ 2人の速さの合計です。1時間${N.sum}㎡なら${m2(AREA)}は${minText(N.minutes)}です。</p>` },
   ],
   sources: [
-    { name: '札幌市 清掃業務の積算', url: SEISOU_SRC.daily, checked: ROUMU_TANKA.checked, what: '事務室とトイレの日常清掃の歩掛り' },
+    { name: '国土交通省 建築保全業務積算要領（令和5年版）', url: SEISOU_SRC.daily, checked: '2026-12-09', what: '事務室とトイレの日常清掃の歩掛り（表4.2.1・4.2.2）' },
   ],
 };
