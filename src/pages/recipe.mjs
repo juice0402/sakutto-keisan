@@ -18,7 +18,8 @@ const RECIPE_EXAMPLES = [
 ];
 
 // 印刷（#230）：作る分量のメモだけを A4 1枚に。形は清掃の作業時間（#197・seisou-jikan.mjs）と現場手帳（genba.mjs）。このページだけの CSS（site.css に書くと全ページに残る）
-// 「印刷する」が出ているときだけ、メモの段を3つに分ける。どこで作ったかの1行は紙のいちばん下。材料20こでも1枚に収まるよう、印刷のときだけ行を詰める（字は12px より小さくしない）
+// 「印刷する」が出ているときだけ、メモの段を3つに分ける。どこで作ったかの1行は紙のいちばん下（position:fixed は下まで読み進めてから印刷すると紙に出ないので、メモの台を紙の高さにのばして下に置く）
+// 材料20こでも1枚に収まるよう、印刷のときだけ行を詰める（字は12px より小さくしない）。ちぎったメモの紙とテープの絵は印刷に出さず、白い紙に黒い字
 export const PRINT_CSS = [
   '.cm-add:has(#rc-print:not([hidden])){grid-template-columns:repeat(3,1fr)}', // 画面：「印刷する」が出たら段を3つに
   '.rc-made{display:none}', // 画面：どこで作ったかの1行は印刷のときだけ
@@ -26,8 +27,8 @@ export const PRINT_CSS = [
   '.site-header,.site-footer,.crumbs,.pc-right,.pc-left>:not(.calc),main>:not(.pc-left):not(.calc),.calc>:not(.dish-stage),.calc::before,.dish-stage>:not(.memo):not(.rc-made){display:none!important}',
   'main.wrap{max-width:none;padding:0}',
   '.calc{margin:0;padding:0;border:0}',
-  '.dish-stage{margin:0}',
-  '.memo{max-width:none;margin:0;padding:0;border:0;box-shadow:none;background:#fff;color:#000}',
+  '.dish-stage{display:flex;flex-direction:column;min-height:260mm;margin:0}',
+  '.memo{max-width:none;margin:0;padding:0;border:0!important;border-image:none!important;box-shadow:none;background:#fff!important;color:#000}',
   '.memo::before{display:none}',
   '.memo-title{font-size:18px;margin-bottom:6px!important}',
   '.memo-row{padding:5px 2px;border-bottom:1px solid #000}',
@@ -35,7 +36,7 @@ export const PRINT_CSS = [
   '.memo-amt{font-size:18px;color:#000}',
   '.memo-sub{font-size:12px;color:#000}',
   '.memo-approx{font-size:12px}',
-  '.rc-made{display:block;position:fixed;left:0;right:0;bottom:0;margin:0;font-size:10px;color:#000;text-align:center}}',
+  '.rc-made{display:block;margin:auto 0 0;padding-top:12px;font-size:10px;color:#000;text-align:center}}',
 ].join('');
 
 // 図解（#81）：メモの式（2人分の鶏もも肉300gを3人分に）と、3人分の450gを1人分ずつに分けた帯。数字は tests/zukai-seikatsu.test.mjs
