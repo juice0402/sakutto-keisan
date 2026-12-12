@@ -14,6 +14,8 @@ import { fmt } from './lib/number.mjs';
 import { enbun, spoonText, ENBUN_QUICK_BASE, ENBUN_QUICK_PCT, ENBUN_SPOON_GRAMS } from './lib/enbun.mjs';
 import { ENBUN_SPOON } from './data/enbun.mjs';
 import { kakeritsu, kakeText, KAKE_TILES, KAKE_QUICK } from './lib/kakeritsu.mjs';
+import { senzaiOf, SENZAI_QUICK_WATER } from './lib/senzai.mjs';
+import { SENZAI, SENZAI_CHECKED } from './data/senzai.mjs';
 import { HYOHAKU_SRC, HYOHAKU_CAP, HYOHAKU_TARGETS, HYOHAKU_CAUTIONS, HYOHAKU_AMOUNT_SOURCES, HYOHAKU_CAUTION_SOURCES, hyohakuAmount } from './data/hyohakuzai.mjs';
 
 export const THIS_YEAR = Number(new Intl.DateTimeFormat('en', { timeZone: 'Asia/Tokyo', year: 'numeric' }).format(new Date()));
@@ -27,6 +29,7 @@ export const PRINTS = {
   kishaku: { name: '薄め方の早見表', path: '/kishaku/', yearly: false },
   enbun: { name: '塩の量の早見表', path: '/enbun-noudo/', yearly: false },
   kakeritsu: { name: '掛け率の早見表', path: '/kakeritsu/', yearly: false },
+  senzai: { name: '洗剤の量の早見表', path: '/sentaku-senzai/', yearly: false },
 };
 export const HYOHAKU_PRINT_WATERS = [500, 1000, 2000];
 
@@ -269,6 +272,27 @@ td.jodai{font-weight:700}
   return doc('掛け率の早見表', css, body, PRINTS.kakeritsu.path);
 }
 
+// 洗剤の量：洗濯洗剤の量の計算のページの早見表と同じ（洗剤 × 水の量ごとの1回の量 mL）。出典はメーカーのページと確認日
+function senzaiHtml() {
+  const trs = SENZAI.map(
+    (s) => `<tr><td class="name">${s.name}</td>${SENZAI_QUICK_WATER.map((w) => `<td class="num sans r">${fmt(senzaiOf(s, w).amount, 1)}</td>`).join('')}</tr>`,
+  ).join('');
+  const [y, m, d] = SENZAI_CHECKED.split('-').map(Number);
+  const srcs = SENZAI.map((s) => `${s.maker} ${s.url.replace(/^https:\/\//, '')}`).join('<br>');
+  const css = `table{margin-top:2mm}
+th{height:9mm;font-size:3.6mm;vertical-align:bottom;padding-bottom:1.6mm;padding-right:4mm}
+td{height:24mm;font-size:7mm;padding-right:4mm}
+td.name{white-space:normal;font-size:5mm;font-weight:600;line-height:1.4}
+.note{margin-top:4mm;line-height:1.7}
+.src{margin-top:8mm;font-size:2.8mm;line-height:1.7;color:#555}`;
+  const body = `<header><h1>洗剤の量の早見表</h1><div class="ed">水の量ごとの<b>洗剤</b>の量（mL）</div></header><div class="rule2"></div>
+<table><colgroup><col style="width:36%">${'<col style="width:16%">'.repeat(SENZAI_QUICK_WATER.length)}</colgroup>
+<thead><tr><th>洗剤</th>${SENZAI_QUICK_WATER.map((w) => `<th class="r">水${w}L</th>`).join('')}</tr></thead><tbody>${trs}</tbody></table>
+<p class="note">単位は mL です。<br>アタックZEROは花王の水量ごとの表の量、ほかはボトルの表示の割合で出した量です。<br>ドラム式や、すすぎ1回にするときは、ボトルの表示を優先してください。</p>
+<p class="note src">出典：${srcs}<br>${y}年${m}月${d}日に確かめた量です。</p>`;
+  return doc('洗剤の量の早見表', css, body, PRINTS.senzai.path);
+}
+
 /** 印刷用のHTML（scripts/make-prints.py がPDFにする。tests/prints.test.mjs が作り直し忘れを見張る） */
 export function printHtml(kind, year) {
   if (kind === 'nenrei') return nenreiHtml(year);
@@ -278,5 +302,6 @@ export function printHtml(kind, year) {
   if (kind === 'kishaku') return kishakuHtml();
   if (kind === 'enbun') return enbunHtml();
   if (kind === 'kakeritsu') return kakeritsuHtml();
+  if (kind === 'senzai') return senzaiHtml();
   throw new Error(`知らない早見表：${kind}`);
 }

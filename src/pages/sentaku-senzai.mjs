@@ -6,14 +6,15 @@ import { page, section, faqHtml, faqLd } from '../layout.mjs';
 import { relatedHtml, toolLd, themeOf, memoHtml } from '../parts.mjs';
 import { boxField } from '../fields.mjs';
 import { SENZAI, SENZAI_WATER } from '../data/senzai.mjs';
-import { senzai } from '../lib/senzai.mjs';
+import { senzaiOf, SENZAI_QUICK_WATER } from '../lib/senzai.mjs';
 import { fmt } from '../lib/number.mjs';
 import { stair, band, zBox } from '../zukai.mjs';
+import { printLink } from '../prints.mjs';
 
 const tool = toolBySlug('sentaku-senzai');
 const path = '/sentaku-senzai/';
 const esc = (s) => s.replace(/&/g, '&amp;');
-const one = (s, water, extra = {}) => senzai({ baseWater: s.water, baseAmount: s.amount, water, table: s.table ?? null, cap: s.cap ?? null, ...extra });
+const one = senzaiOf;
 const ml = (x) => fmt(x, 1);
 
 const BRAND_TILES = SENZAI.map(
@@ -22,10 +23,9 @@ const BRAND_TILES = SENZAI.map(
 
 const WATER_TILES = `${SENZAI_WATER.map((w) => `<button type="button" class="tile" data-wl="${w}" aria-pressed="false"><b>${w}L</b></button>`).join('')}<div class="tile tile-input" id="f-water"><div class="tile-box"><input id="water" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="?" aria-label="水の量（L）"><span>L</span></div><label for="water">水の量</label></div>`;
 
-// 早見表：水の量 × 洗剤（tests/senzai.test.mjs と同じ）
-const QUICK_WATER = [30, 45, 55, 65];
+// 早見表：水の量 × 洗剤（tests/senzai.test.mjs と同じ。印刷用のPDFも同じ数字）
 const QUICK_ROWS = SENZAI.map(
-  (s) => `<tr><td class="wrap">${s.name}</td>${QUICK_WATER.map((w) => `<td class="num">${ml(one(s, w).amount)}</td>`).join('')}</tr>`,
+  (s) => `<tr><td class="wrap">${s.name}</td>${SENZAI_QUICK_WATER.map((w) => `<td class="num">${ml(one(s, w).amount)}</td>`).join('')}</tr>`,
 ).join('\n');
 
 const SRC_ROWS = SENZAI.map(
@@ -113,8 +113,8 @@ ${section(
 ${section(
   'quick',
   '水の量ごとの洗剤の量',
-  `${BAND}<div class="tbl-wrap"><table>
-<thead><tr><th>洗剤</th>${QUICK_WATER.map((w) => `<th class="num">${w}L</th>`).join('')}</tr></thead>
+  `${printLink('senzai')}${BAND}<div class="tbl-wrap"><table>
+<thead><tr><th>洗剤</th>${SENZAI_QUICK_WATER.map((w) => `<th class="num">${w}L</th>`).join('')}</tr></thead>
 <tbody>
 ${QUICK_ROWS}
 </tbody>
