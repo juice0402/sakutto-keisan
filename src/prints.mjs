@@ -8,7 +8,7 @@ import { SITE } from './site.mjs';
 import { ERA_TABLE } from './lib/wareki.mjs';
 import { warekiOf, warekiOfYear, etoOf } from './lib/hizuke.mjs';
 import { gakureki } from './lib/gakureki.mjs';
-import { volumeText, dilute, QUICK_RATIOS, QUICK_TOTALS } from './lib/kishaku.mjs';
+import { volumeText, dilute, QUICK_RATIOS, QUICK_TOTALS, TSUYU_QUICK_AMOUNTS, TSUYU_QUICK_RATIOS } from './lib/kishaku.mjs';
 import { calcDiscount, wariLabel, QUICK_PRICES, QUICK_RATES } from './lib/waribiki.mjs';
 import { fmt } from './lib/number.mjs';
 import { enbun, spoonText, ENBUN_QUICK_BASE, ENBUN_QUICK_PCT, ENBUN_SPOON_GRAMS } from './lib/enbun.mjs';
@@ -33,6 +33,7 @@ export const PRINTS = {
   kakeritsu: { name: '掛け率の早見表', path: '/kakeritsu/', yearly: false },
   senzai: { name: '洗剤の量の早見表', path: '/sentaku-senzai/', yearly: false },
   touyu: { name: '18Lが何日もつかの早見表', path: '/touyu-dai/', yearly: false },
+  mentsuyu: { name: 'めんつゆの早見表', path: '/mentsuyu/', yearly: false },
 };
 export const HYOHAKU_PRINT_WATERS = [500, 1000, 2000];
 
@@ -327,6 +328,33 @@ td.name small{display:block;font-size:3.2mm;font-weight:400;color:#555}
   return doc('18Lが何日もつかの早見表', css, body, PRINTS.touyu.path);
 }
 
+// めんつゆ：めんつゆの薄め方のページの2つの表と同じ（濃縮ごとの割合、つけつゆの量 × 2〜4倍濃縮のつゆと水）
+function mentsuyuHtml() {
+  const parts = TSUYU_QUICK_RATIOS.map((r) => `<tr><td class="amt">${r}倍</td><td class="num sans r">1：${r - 1}</td><td class="r">${r === 2 ? '1：3' : '製品の表示'}</td></tr>`).join('');
+  const trs = TSUYU_QUICK_AMOUNTS.map((a) => {
+    const cells = TSUYU_QUICK_RATIOS.map((r) => {
+      const d = dilute({ ratio: r, amount: a });
+      return `<td class="num sans r">つゆ${volumeText(d.concentrate)}<br>水${volumeText(d.water)}</td>`;
+    }).join('');
+    return `<tr><td class="amt num sans">${volumeText(a)}</td>${cells}</tr>`;
+  }).join('');
+  const css = `table{margin-top:2mm}
+th{height:8mm;font-size:3.6mm;vertical-align:bottom;padding-bottom:1.4mm;padding-right:5mm}
+td{height:13mm;font-size:5.8mm;padding-right:5mm}
+td.amt{font-weight:700}
+h2{font-size:5.4mm;font-weight:600;margin:10mm 0 0;padding-bottom:1.6mm;border-bottom:.2mm solid #222}
+table.quick td{height:28mm;font-size:6mm;line-height:1.5}
+.note{margin-top:3mm;line-height:1.7}`;
+  const body = `<header><h1>めんつゆの早見表</h1><div class="ed">濃縮ごとの<b>つゆ：水</b></div></header><div class="rule2"></div>
+<table><colgroup><col style="width:28%"><col style="width:36%"><col style="width:36%"></colgroup>
+<thead><tr><th>濃縮</th><th class="r">つけつゆ</th><th class="r">かけつゆ</th></tr></thead><tbody>${parts}</tbody></table>
+<p class="note">割合は「つゆ：水」です。かけつゆや煮物の割合は製品で違うので、ボトルの表示を見てください。</p>
+<h2>つけつゆの量ごとの、つゆと水</h2>
+<table class="quick"><colgroup><col style="width:28%">${'<col style="width:24%">'.repeat(TSUYU_QUICK_RATIOS.length)}</colgroup>
+<thead><tr><th>つけつゆ</th>${TSUYU_QUICK_RATIOS.map((r) => `<th class="r">${r}倍濃縮</th>`).join('')}</tr></thead><tbody>${trs}</tbody></table>`;
+  return doc('めんつゆの早見表', css, body, PRINTS.mentsuyu.path);
+}
+
 /** 印刷用のHTML（scripts/make-prints.py がPDFにする。tests/prints.test.mjs が作り直し忘れを見張る） */
 export function printHtml(kind, year) {
   if (kind === 'nenrei') return nenreiHtml(year);
@@ -338,5 +366,6 @@ export function printHtml(kind, year) {
   if (kind === 'kakeritsu') return kakeritsuHtml();
   if (kind === 'senzai') return senzaiHtml();
   if (kind === 'touyu') return touyuHtml();
+  if (kind === 'mentsuyu') return mentsuyuHtml();
   throw new Error(`知らない早見表：${kind}`);
 }

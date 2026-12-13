@@ -126,3 +126,14 @@ test('灯油：ページの2つの表と同じ（18Lがもつ日数、ファン�
   assert.doesNotMatch(html, /円/);
   assert.doesNotMatch(html, /https:\/\/www\.dainichi/);
 });
+
+test('めんつゆ：ページの2つの表と同じ（濃縮ごとの割合、つけつゆの量ごとのつゆと水）', () => {
+  const html = printHtml('mentsuyu');
+  const cells = [...html.matchAll(/<td class="num sans r">([^<]*(?:<br>[^<]*)?)/g)].map((m) => m[1]);
+  assert.equal(cells.length, 3 + 5 * 3);
+  assert.deepEqual(cells.slice(0, 3), ['1：1', '1：2', '1：3']);
+  assert.ok(cells.includes('つゆ133ml<br>水267ml'));
+  assert.match(html, />400ml<\/td><td class="num sans r">つゆ200ml<br>水200ml<\/td><td class="num sans r">つゆ133ml<br>水267ml<\/td><td class="num sans r">つゆ100ml<br>水300ml</);
+  assert.match(html, /割合は「つゆ：水」です。かけつゆや煮物の割合は製品で違うので、ボトルの表示を見てください。/);
+});
+

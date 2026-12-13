@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dilute, ratioFromPercent, ratioFromParts, waterPart, volumeText, spoonText, capText, mlValue, literText, bottleTag } from '../src/lib/kishaku.mjs';
+import { dilute, ratioFromPercent, ratioFromParts, waterPart, volumeText, spoonText, capText, mlValue, literText, bottleTag, TSUYU_QUICK_AMOUNTS, TSUYU_QUICK_RATIOS } from '../src/lib/kishaku.mjs';
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -247,4 +247,16 @@ test('使うときの注意（#210）：注意の行と出典がぜんぶ /hyoha
   // 容器に書く注意と、ボトルに貼る札（#207）の大きな字は同じ「飲めない」
   assert.ok(HYOHAKU_CAUTIONS.some((c) => c.includes('容器') && c.includes('飲めない')));
   assert.match(h, /<span class="hl-big">飲めません<\/span>/);
+});
+
+test('めんつゆの早見表：つけつゆの量 × 2〜4倍濃縮のつゆと水（ページの使う場面の例と同じ）', () => {
+  assert.deepEqual(TSUYU_QUICK_AMOUNTS, [100, 200, 300, 400, 500]);
+  assert.deepEqual(TSUYU_QUICK_RATIOS, [2, 3, 4]);
+  const cell = (ratio, amount) => {
+    const d = dilute({ ratio, amount });
+    return [volumeText(d.concentrate), volumeText(d.water)];
+  };
+  assert.deepEqual(cell(3, 400), ['133ml', '267ml']);
+  assert.deepEqual(cell(2, 100), ['50ml', '50ml']);
+  assert.deepEqual(cell(4, 500), ['125ml', '375ml']);
 });
