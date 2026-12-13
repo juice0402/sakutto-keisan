@@ -43,3 +43,7 @@ export function touyu({ lph, hours, price }) {
     cans: fix((litersDay * 30) / TOUYU_CAN),
   };
 }
+
+// 18Lが何日もつかの早見表の1時間の灯油（L）と1日の時間。ページの表と印刷用のPDF（src/prints.mjs）の両方で使う（tests/touyu.test.mjs と同じ）
+export const TOUYU_QUICK_LPH = [0.1, 0.2, 0.3, 0.5];
+export const TOUYU_QUICK_HOURS = [4, 8, 12];
