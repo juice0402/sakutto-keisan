@@ -315,7 +315,7 @@ table.heater td{height:14mm;font-size:5.6mm}
 td.name{white-space:normal;font-size:4.4mm;font-weight:600;line-height:1.4}
 td.name small{display:block;font-size:3.2mm;font-weight:400;color:#555}
 .note{margin-top:3mm;line-height:1.7}
-.src{margin-top:5mm;font-size:2.8mm;line-height:1.7;color:#555}`;
+.src{margin-top:5mm;font-size:3mm;line-height:1.7;color:#555}`;
   const body = `<header><h1>18Lが何日もつかの早見表</h1><div class="ed">1日に使う時間ごとの<b>18L</b>の日数</div></header><div class="rule2"></div>
 <table><colgroup><col style="width:28%">${'<col style="width:24%">'.repeat(TOUYU_QUICK_HOURS.length)}</colgroup>
 <thead><tr><th>1時間の灯油</th>${TOUYU_QUICK_HOURS.map((h) => `<th class="r">1日${h}時間</th>`).join('')}</tr></thead><tbody>${trs}</tbody></table>
