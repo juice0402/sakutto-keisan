@@ -7,7 +7,8 @@ import { relatedHtml, toolLd, themeOf, memoHtml } from '../parts.mjs';
 import { boxField } from '../fields.mjs';
 import { TOUYU_HEATERS } from '../data/touyu.mjs';
 import { touyuNow, touyuHistory, winterDay } from '../touyu-now.mjs';
-import { touyu, literPrice } from '../lib/touyu.mjs';
+import { touyu, literPrice, TOUYU_QUICK_LPH, TOUYU_QUICK_HOURS } from '../lib/touyu.mjs';
+import { printLink } from '../prints.mjs';
 import { fmt, yenBand } from '../lib/number.mjs';
 import { stair, band, zBox, zReceipt, lineChart } from '../zukai.mjs';
 
@@ -31,11 +32,9 @@ const HEATER_ROWS = TOUYU_HEATERS.map(
   (h) => `<tr><td class="wrap">${h.cond}<br><small><a href="${esc(h.url)}">ダイニチ ${h.model}</a></small></td>${cell(h.max)}${cell(h.min)}</tr>`,
 ).join('\n');
 
-// 18Lが何日もつかの早見表（tests/touyu.test.mjs と同じ）
-const QUICK_LPH = [0.1, 0.2, 0.3, 0.5];
-const QUICK_HOURS = [4, 8, 12];
-const QUICK_ROWS = QUICK_LPH.map(
-  (l) => `<tr><td>${l}L</td>${QUICK_HOURS.map((h) => `<td class="num">${fmt(touyu({ lph: l, hours: h, price: P18 }).canDays, 1)}</td>`).join('')}</tr>`,
+// 18Lが何日もつかの早見表（tests/touyu.test.mjs と同じ。印刷用のPDFも同じ数字）
+const QUICK_ROWS = TOUYU_QUICK_LPH.map(
+  (l) => `<tr><td>${l}L</td>${TOUYU_QUICK_HOURS.map((h) => `<td class="num">${fmt(touyu({ lph: l, hours: h, price: P18 }).canDays, 1)}</td>`).join('')}</tr>`,
 ).join('\n');
 
 const EX = touyu({ lph: 0.3, hours: 8, price: P18 });
@@ -153,8 +152,8 @@ ${KIROKU ? section('kiroku', '灯油の値段の記録', KIROKU) : ''}
 ${section(
   'days',
   '18Lが何日もつかの早見表',
-  `${BAND}<div class="tbl-wrap"><table>
-<thead><tr><th>1時間の灯油</th>${QUICK_HOURS.map((h) => `<th class="num">${h}時間</th>`).join('')}</tr></thead>
+  `${printLink('touyu')}${BAND}<div class="tbl-wrap"><table>
+<thead><tr><th>1時間の灯油</th>${TOUYU_QUICK_HOURS.map((h) => `<th class="num">${h}時間</th>`).join('')}</tr></thead>
 <tbody>
 ${QUICK_ROWS}
 </tbody>
