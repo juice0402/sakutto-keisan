@@ -36,3 +36,9 @@ export function senzai({ baseWater, baseAmount, water, price = null, content = n
   }
   return res;
 }
+
+// 早見表の水の量（L）。ページの表と印刷用のPDF（src/prints.mjs）の両方で使う
+export const SENZAI_QUICK_WATER = [30, 45, 55, 65];
+
+/** 洗剤1つ（src/data/senzai.mjs の SENZAI の1つ）と水の量から1回の量。extra に price・content */
+export const senzaiOf = (s, water, extra = {}) => senzai({ baseWater: s.water, baseAmount: s.amount, water, table: s.table ?? null, cap: s.cap ?? null, ...extra });
