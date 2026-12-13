@@ -467,3 +467,48 @@
 - 順番：「めんつゆの薄め方：つけつゆの量ごとの早見表を足して、印刷用のPDFにする」のあと（同じ src/pages/kishaku-uses.mjs・src/prints.mjs・src/data/prints.json）
 - マージ：する
 - 足した：育てる山の補充（自動・2026-12-04）
+
+### [ ] 四十九日の計算：法要の日の一覧を A4 1枚で印刷する
+- やること：/shijukunichi/ で答えが出たら、法要の日の一覧（`#r-rows` の表。初七日〜四十九日と、一周忌〜三十三回忌）を A4 1枚に印刷できるようにする（家族や親せきと日を合わせるときに配る紙）
+  - 「印刷する」のボタンを、答えが出たときだけ出る段（ちょいメモ・画像で送るの段 `#cm-bar`）に1つ。押すと `window.print()`。押した回数は残さない。置き方と紙のいちばん下の1行は「レシピの人数換算：作る分量のメモを印刷する」（#230。src/pages/recipe.mjs・src/client/recipe.js の `rc-print`）と同じ形。id は `sj49-print` など、ほかのページと重ならない名前
+  - 紙に出すのは、亡くなった日の1行（「前の日から数える」を押しているときは、その1行も）と一覧の表と、ページの出典の下の文と同じ「数え方は、宗派や地域によってちがいます。」の1行だけ。ヘッダー・入力欄・日めくりの絵・本文・つぎに・フッター・広告の枠は `@media print` で出さない。`@media print{@page{size:A4;margin:14mm}}` はこのページの `css` にだけ書く（site.css には書かない）。紙のいちばん下に小さく「サクッと計算 四十九日の計算」とページの URL の1行
+  - 答えが出ていないときはボタンを出さない（`hidden`）
+  - テスト：ビルドした /shijukunichi/ にボタンと印刷の CSS が入っていること。同じ src/pages/gyoji.mjs から作るほかの4ページ（/shichigosan/・/yakudoshi/・/choju/・/okuizome/）には入っていないこと
+  - tools.mjs の shijukunichi の updated を作った日に。docs/tools.md の家族の行事の行（84行目あたり）に「四十九日は法要の日の一覧を印刷できる」と短く
+- できあがりの条件：`npm run check` が緑。Playwright で 390px に 2026-12-20 を入れて答えを出し、`page.pdf({ format: 'A4' })` で1ページに収まり、上の中身のほかが出ていないこと。「前の日から数える」を押しても1ページ（PDF を画像にしたものを PR に。付けられないときは、手元で見た結果を PR の本文に）。check-fold.py が通る
+- 決まったこと：答えのページに来る理由の③「自分の数字が残る（持ち帰る）」（連絡板 C-026）と、1ページを濃くする（自分の数字が残る）（連絡板 C-029・claude/sodatsu-spec.md の「量より濃さ」）。答えを紙にする形は、清掃の作業時間（#197）とレシピ（#230）の `window.print()` と `@media print`（このファイルの [x] の2つ・docs/tools.md）。四十九日は検索語「四十九日 計算」が 10表示・95位（claude/search-data-sakutto.md の 11/11 の回）。弔事のページは答えも赤ペンにしない（src/zukai.mjs の calm の注記・#83）
+- 迷ったら：紙に赤は使わない（四十九日の行は太字のまま・白黒）。今日より前の行の灰色（`is-past`）は紙では外して、全部の行を同じ濃さにする。src/parts.mjs（memoHtml）は全ツールの部品なので変えない。gyoji.mjs は5ページで共通なので、ボタンと CSS は shijukunichi の `out()` だけに足す。題や見出しを紙に足さない（表の上の1行だけ）。表が長くて1枚に入らないときは、行の高さを小さくする（行を減らさない・字は3mm より小さくしない）
+- 読むファイル：src/pages/gyoji.mjs（shijukunichi の `out()`・370〜445行あたり）・src/client/shijuku.js・src/pages/recipe.mjs と src/client/recipe.js（`rc-print` と印刷の CSS）・src/parts.mjs（memoHtml）・docs/tools.md の家族の行事とレシピの行
+- マージ：する
+- 足した：育てる山の補充（自動・2026-12-13）
+
+### [ ] 日数の計算のつづけて使う：四十九日と有給休暇の付与日から「あと何日」へ
+- やること：/shijukunichi/ と /yukyu-fuyo/ を「つづけて使う」（C-027 案A）にする。答えが出たら、計算カードの中の1つめの行が「日数の計算で、2027年2月6日まであと何日かを開く」のようになり、`/nissu/#end=20270206`（おわりの日を8けたの年月日で）を開く。/nissu/ は、はじめの日を今日のまま、おわりの日の欄に入れて答え（あと何日）まで出し、すぐ # を消す
+  - src/tools.mjs の shijukunichi と yukyu-fuyo に `carry: true`（kishaku・touyu-dai と同じ形のコメント「つづけて使う（日数）」）。next の文は変えない（どちらも1つめが nissu。答えのないときの文はそのまま）
+  - src/lib/tsuzuki.mjs に `TZ_NISSU = { end: [19000100, 29991231] }` と `nissuTsuzuki({ y, m, d })`（`touyuTsuzuki` と同じ形。text は「で、」＋「2027年2月6日」＋「まであと何日かを開く」。8けたは `y * 10000 + m * 100 + d`）。受けとる側は、範囲に入っていても本当にある日か確かめ（2月30日などは何もしない）、合わなければ何もしない
+  - 送る日：四十九日は、ページの答えと同じ `res.day49`（「前の日から数える」を押しているときは1日早い日）。今日より前なら null（理由の文のまま）。有給は「次にもらう日」（`res.next.date`）
+  - src/client/shijuku.js・src/client/yukyu-fuyo.js：答えが出たときと消えたときに1つめの行を入れかえる（src/client/touyu.js の `tzRows` の使い方と同じ）
+  - src/client/nissu.js：`#end=…` で開くと、おわりの日の欄に手で入れたのと同じ形で入れ、計算と案内まで動かし、すぐ # を消す（src/client/denki.js の `tzTake`・`tzLater`・`tzFill` と同じ形）
+  - docs/tools.md の日数の節（「## 日数 /nissu/」）に受けとりを1行、家族の行事の行と有給休暇の付与日数の行に送る側を1行ずつ（灯油代の「つづけて使う」の行と同じ書き方）
+- できあがりの条件：`npm run check` が緑。check-flow.py と check-fold.py が通る。Playwright で 390px：/shijukunichi/ に 2026-12-20 を入れると行が「日数の計算で、2027年2月6日まであと何日かを開く」になり、押すと /nissu/ のおわりの日に 2027年2月6日が入って答えが出て、アドレスの # が消えている。/yukyu-fuyo/ でも次にもらう日が入る。tests/tsuzuki.test.mjs に、2027年2月6日 → `#end=20270206`、ない日（20270230）・けたちがい・範囲の外は受けとらない、を足す
+- 決まったこと：連絡 C-027（サイトの中の沼）の案A「数字を URL の # で引きつぎ、受けとったらすぐ消す（サーバーに送らない）」（claude/sakutto-handoff.md の「大事な決めごと」）。2つのページの1つめの next はもう「法要の日まで、あと何日かを出す」「次に有給がふえる日まで、あと何日か出す」（src/tools.mjs）。ほかのページへの広げ方は、パーセント（このファイルの「パーセントの計算のつづけて使う」）と同じく、next の1つめにそのまま渡せる数があるページから
+- 迷ったら：渡すのはおわりの日だけ（はじめの日・何日後は渡さない）。四十九日の行は、弔事のページなので日付も赤ペンにしない（text の印を付けない。src/zukai.mjs の calm）。有給の行の日付は赤ペンでよい。8けたの数は TZ_NUM（9けたまでの整数）にそのまま通るので、TZ_NUM は変えない。/nissu/ のおわりの日の欄の形（年月日の入れ方）は src/pages/nissu.mjs の `dateField` と src/client/nissu.js の `onDate` に合わせる
+- 読むファイル：src/lib/tsuzuki.mjs・tests/tsuzuki.test.mjs・src/client/tsuzuki.mjs・src/client/touyu.js（tzRows）・src/client/denki.js（# の受けとり）・src/client/shijuku.js・src/client/yukyu-fuyo.js・src/client/nissu.js・src/pages/nissu.mjs・src/parts.mjs（tsuzukiHtml）・src/tools.mjs（shijukunichi・yukyu-fuyo・carry のある行）・docs/tools.md の日数と灯油代の行
+- 順番：「パーセントの計算のつづけて使う：数と％を割引計算へ」のあと（同じ src/lib/tsuzuki.mjs・tests/tsuzuki.test.mjs・src/tools.mjs）
+- マージ：する
+- 足した：育てる山の補充（自動・2026-12-13）
+
+### [ ] 電気代のつづけて使う：1日に使う時間を灯油代の計算へ
+- やること：/denki-dai/ を「つづけて使う」（C-027 案A）にする。答えが出たら、計算カードの中の1つめの行が「灯油代の計算で、1日8時間を開く」になり、`/touyu-dai/#hours=8` を開く（灯油代 → 電気代の #221 の逆向き。暖房を電気と灯油でくらべる人のため）
+  - src/tools.mjs の denki-dai に `carry: true`（touyu-dai と同じ形のコメント「つづけて使う（電気代）：1つめの next に1日に使う時間を渡す」）。next の文と順は変えない（1つめはもう touyu-dai「灯油のストーブの1か月の代金とくらべる」）
+  - src/lib/tsuzuki.mjs に `TZ_TOUYU = { hours: [0, 24] }` と `denkiTsuzuki({ hours })`（`touyuTsuzuki` と同じ形。text は「で、1日」＋「8時間」（赤ペン）＋「を開く」。ワット数や値段は灯油代の欄に合わないので渡さない）
+  - src/client/denki.js：答えが出たときと消えたときに1つめの行を入れかえる（src/client/touyu.js の `carryHours` と同じ形。行の id は `tz-touyu-dai`）。denki.js は家電別のページでも動くが、`carry` のないページには行がないので何もしない（tzRows は行がなければ飛ばす）
+  - src/client/touyu.js：`#hours=…` で開くと、1日に使う時間の欄に入れ、計算と案内まで動かし、すぐ # を消す（src/client/denki.js の `carriedDenki` と同じ形）
+  - docs/tools.md の電気代の節（「## 電気代 /denki-dai/ と家電別の電気代」）に1行、灯油代の「つづけて使う」の行（81行目あたり）のすぐ下に受けとりを1行
+- できあがりの条件：`npm run check` が緑。check-flow.py と check-fold.py が通る（行が計算カードに入っても答えが1画面に見える）。Playwright で 390px：/denki-dai/ で 600W・8時間を入れると行が「灯油代の計算で、1日8時間を開く」になり、押すと /touyu-dai/ の1日の時間に 8 が入って、ほかの欄を入れると答えが出る。アドレスの # が消えている。/kotatsu/ など家電別のページは前と同じ（行が増えない）。tests/tsuzuki.test.mjs に `denkiTsuzuki` の例（8 → `#hours=8`、0・25・小数3けたは null）
+- 決まったこと：連絡 C-027 の案A（claude/sakutto-handoff.md の「大事な決めごと」）。灯油代 → 電気代は #221 で済（このファイルの「灯油代のつづけて使う：1日に使う時間を電気代の計算へ」）。12月の「◯月の計算」は ふるさと納税の締め切り・灯油代・こたつ・電気毛布（src/data/kisetsu.mjs）で、冬の暖房をくらべる人が行き来する
+- 迷ったら：渡すのは1日に使う時間だけ。時間が入っていない答え（1時間の電気代だけ）のときは null で理由の文のまま。24時間をこえる・小数3けた以上は null（丸めて渡さない）。家電別のページ（/kotatsu/ など）には `carry` を足さない（この項目は /denki-dai/ だけ）。受けとった灯油代のページで、灯油の量や値段の欄は空のまま（はじめの値があるならそのまま）
+- 読むファイル：src/lib/tsuzuki.mjs・tests/tsuzuki.test.mjs・src/client/tsuzuki.mjs・src/client/touyu.js・src/client/denki.js・src/tools.mjs（denki-dai・touyu-dai）・src/parts.mjs（tsuzukiHtml）・docs/tools.md の電気代と灯油代の節
+- 順番：「日数の計算のつづけて使う：四十九日と有給休暇の付与日から「あと何日」へ」のあと（同じ src/lib/tsuzuki.mjs・tests/tsuzuki.test.mjs・src/tools.mjs）
+- マージ：する
+- 足した：育てる山の補充（自動・2026-12-13）
