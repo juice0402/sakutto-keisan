@@ -16,6 +16,8 @@ import { ENBUN_SPOON } from './data/enbun.mjs';
 import { kakeritsu, kakeText, KAKE_TILES, KAKE_QUICK } from './lib/kakeritsu.mjs';
 import { senzaiOf, SENZAI_QUICK_WATER } from './lib/senzai.mjs';
 import { SENZAI, SENZAI_CHECKED } from './data/senzai.mjs';
+import { touyu, TOUYU_QUICK_LPH, TOUYU_QUICK_HOURS } from './lib/touyu.mjs';
+import { TOUYU_PRICE, TOUYU_HEATERS, TOUYU_HEATERS_CHECKED } from './data/touyu.mjs';
 import { HYOHAKU_SRC, HYOHAKU_CAP, HYOHAKU_TARGETS, HYOHAKU_CAUTIONS, HYOHAKU_AMOUNT_SOURCES, HYOHAKU_CAUTION_SOURCES, hyohakuAmount } from './data/hyohakuzai.mjs';
 
 export const THIS_YEAR = Number(new Intl.DateTimeFormat('en', { timeZone: 'Asia/Tokyo', year: 'numeric' }).format(new Date()));
@@ -30,6 +32,7 @@ export const PRINTS = {
   enbun: { name: '塩の量の早見表', path: '/enbun-noudo/', yearly: false },
   kakeritsu: { name: '掛け率の早見表', path: '/kakeritsu/', yearly: false },
   senzai: { name: '洗剤の量の早見表', path: '/sentaku-senzai/', yearly: false },
+  touyu: { name: '18Lが何日もつかの早見表', path: '/touyu-dai/', yearly: false },
 };
 export const HYOHAKU_PRINT_WATERS = [500, 1000, 2000];
 
@@ -293,6 +296,37 @@ td.name{white-space:normal;font-size:5mm;font-weight:600;line-height:1.4}
   return doc('洗剤の量の早見表', css, body, PRINTS.senzai.path);
 }
 
+// 灯油：灯油代の計算のページの2つの表と同じ（1時間の灯油 × 1日の時間で18Lがもつ日数、ファンヒーターの大きさごとの1時間の灯油）
+// 日数は値段で変わらないので、値段は入れない（毎週変わるので紙に残さない。計算に渡すだけ）
+function touyuHtml() {
+  const days = (lph, hours) => fmt(touyu({ lph, hours, price: TOUYU_PRICE.can }).canDays, 1);
+  const trs = TOUYU_QUICK_LPH.map((l) => `<tr><td class="lph num sans">${l}L</td>${TOUYU_QUICK_HOURS.map((h) => `<td class="num sans r">${days(l, h)}日</td>`).join('')}</tr>`).join('');
+  const heaters = TOUYU_HEATERS.map(
+    (h) => `<tr><td class="name">${h.cond}<small>ダイニチ ${h.model}</small></td><td class="num sans r">${h.max}L</td><td class="num sans r">${h.min}L</td></tr>`,
+  ).join('');
+  const [y, m, d] = TOUYU_HEATERS_CHECKED.split('-').map(Number);
+  const urls = [...new Set(TOUYU_HEATERS.map((h) => h.url.replace(/^https:\/\//, '')))].join('<br>');
+  const css = `table{margin-top:2mm}
+th{height:8mm;font-size:3.6mm;vertical-align:bottom;padding-bottom:1.4mm;padding-right:5mm}
+td{height:17mm;font-size:7mm;padding-right:5mm}
+td.lph{font-weight:700}
+h2{font-size:5.4mm;font-weight:600;margin:10mm 0 0;padding-bottom:1.6mm;border-bottom:.2mm solid #222}
+table.heater td{height:14mm;font-size:5.6mm}
+td.name{white-space:normal;font-size:4.4mm;font-weight:600;line-height:1.4}
+td.name small{display:block;font-size:3.2mm;font-weight:400;color:#555}
+.note{margin-top:3mm;line-height:1.7}
+.src{margin-top:5mm;font-size:3mm;line-height:1.7;color:#555}`;
+  const body = `<header><h1>18Lが何日もつかの早見表</h1><div class="ed">1日に使う時間ごとの<b>18L</b>の日数</div></header><div class="rule2"></div>
+<table><colgroup><col style="width:28%">${'<col style="width:24%">'.repeat(TOUYU_QUICK_HOURS.length)}</colgroup>
+<thead><tr><th>1時間の灯油</th>${TOUYU_QUICK_HOURS.map((h) => `<th class="r">1日${h}時間</th>`).join('')}</tr></thead><tbody>${trs}</tbody></table>
+<p class="note">1時間の灯油は、説明書の燃料消費量です。</p>
+<h2>ファンヒーターの1時間の灯油</h2>
+<table class="heater"><colgroup><col style="width:52%"><col style="width:24%"><col style="width:24%"></colgroup>
+<thead><tr><th>大きさ</th><th class="r">強</th><th class="r">弱</th></tr></thead><tbody>${heaters}</tbody></table>
+<p class="note src">出典：ダイニチ ${urls}<br>${y}年${m}月${d}日に確かめた燃料消費量です。</p>`;
+  return doc('18Lが何日もつかの早見表', css, body, PRINTS.touyu.path);
+}
+
 /** 印刷用のHTML（scripts/make-prints.py がPDFにする。tests/prints.test.mjs が作り直し忘れを見張る） */
 export function printHtml(kind, year) {
   if (kind === 'nenrei') return nenreiHtml(year);
@@ -303,5 +337,6 @@ export function printHtml(kind, year) {
   if (kind === 'enbun') return enbunHtml();
   if (kind === 'kakeritsu') return kakeritsuHtml();
   if (kind === 'senzai') return senzaiHtml();
+  if (kind === 'touyu') return touyuHtml();
   throw new Error(`知らない早見表：${kind}`);
 }
