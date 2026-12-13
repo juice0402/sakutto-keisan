@@ -1,5 +1,5 @@
 import { toolBySlug } from '../tools.mjs';
-import { page, section, faqHtml, faqLd, icon } from '../layout.mjs';
+import { page, section, faqHtml, faqLd, icon, absUrl } from '../layout.mjs';
 import { relatedHtml, toolLd, themeOf, memoHtml } from '../parts.mjs';
 import { RECIPE_UNITS, peopleRatio, scaleRecipe } from '../lib/recipe.mjs';
 import { stair, band, zBox } from '../zukai.mjs';
@@ -16,6 +16,28 @@ const RECIPE_EXAMPLES = [
   ['じゃがいも', '2', '個'], ['豚こま肉', '200', 'g'], ['牛乳', '1', 'カップ'], ['お米', '2', '合'], ['卵', '2', '個'],
   ['ベーコン', '50', 'g'], ['ピーマン', '2', '個'], ['白ワイン', '1', '大さじ'], ['バター', '10', 'g'], ['豆腐', '1', '丁'],
 ];
+
+// 印刷（#230）：作る分量のメモだけを A4 1枚に。形は清掃の作業時間（#197・seisou-jikan.mjs）と現場手帳（genba.mjs）。このページだけの CSS（site.css に書くと全ページに残る）
+// 「印刷する」が出ているときだけ、メモの段を3つに分ける。どこで作ったかの1行は紙のいちばん下（position:fixed は下まで読み進めてから印刷すると紙に出ないので、メモの台を紙の高さにのばして下に置く）
+// 材料20こでも1枚に収まるよう、印刷のときだけ行を詰める（字は12px より小さくしない）。ちぎったメモの紙とテープの絵は印刷に出さず、白い紙に黒い字
+export const PRINT_CSS = [
+  '.cm-add:has(#rc-print:not([hidden])){grid-template-columns:repeat(3,1fr)}', // 画面：「印刷する」が出たら段を3つに
+  '.rc-made{display:none}', // 画面：どこで作ったかの1行は印刷のときだけ
+  '@media print{@page{size:A4;margin:14mm}',
+  '.site-header,.site-footer,.crumbs,.pc-right,.pc-left>:not(.calc),main>:not(.pc-left):not(.calc),.calc>:not(.dish-stage),.calc::before,.dish-stage>:not(.memo):not(.rc-made){display:none!important}',
+  'main.wrap{max-width:none;padding:0}',
+  '.calc{margin:0;padding:0;border:0}',
+  '.dish-stage{display:flex;flex-direction:column;min-height:260mm;margin:0}',
+  '.memo{max-width:none;margin:0;padding:0;border:0!important;border-image:none!important;box-shadow:none;background:#fff!important;color:#000}',
+  '.memo::before{display:none}',
+  '.memo-title{font-size:18px;margin-bottom:6px!important}',
+  '.memo-row{padding:5px 2px;border-bottom:1px solid #000}',
+  '.memo-name{font-size:15px}',
+  '.memo-amt{font-size:18px;color:#000}',
+  '.memo-sub{font-size:12px;color:#000}',
+  '.memo-approx{font-size:12px}',
+  '.rc-made{display:block;margin:auto 0 0;padding-top:12px;font-size:10px;color:#000;text-align:center}}',
+].join('');
 
 // 図解（#81）：メモの式（2人分の鶏もも肉300gを3人分に）と、3人分の450gを1人分ずつに分けた帯。数字は tests/zukai-seikatsu.test.mjs
 const ZR = peopleRatio(2, 3).ratio;
@@ -127,6 +149,7 @@ export default function render() {
       <p class="memo-empty" id="memo-empty">材料を入れると、ここに出ます</p>
     </div>
     <p class="tag-note" id="r-note" hidden></p>
+    <p class="rc-made">サクッと計算 レシピの人数換算　${absUrl(path)}</p>
   </div>
 
   <div class="calc-tools">
@@ -134,7 +157,7 @@ export default function render() {
     ${toolBtn('to-match', '手元の量から')}
     ${toolBtn('to-copy', '結果をコピー', false)}
   </div>
-  ${memoHtml(tool)}
+  ${memoHtml(tool, true, '<button type="button" class="tool-btn" id="rc-print" hidden>印刷する</button>')}
   <noscript><p class="tag-note is-error">このツールを使うには、JavaScriptを有効にしてください。</p></noscript>
 </div>
 
@@ -221,6 +244,7 @@ ${relatedHtml(tool)}
     theme: themeOf(tool),
     ogImage: `/og/${tool.slug}.png`,
     scripts: ['recipe.js'],
+    css: PRINT_CSS,
     body,
   });
   return { path, html, sitemap: true, updated: tool.updated };

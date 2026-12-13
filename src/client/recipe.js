@@ -98,6 +98,7 @@ function showEmpty(title, msg, plates) {
   lastText = '';
   refreshCopy();
   memo(null);
+  $('rc-print').hidden = true; // 印刷は答えが出たときだけ（#230）
 }
 
 function update() {
@@ -158,6 +159,7 @@ function update() {
     .join('');
 
   const ok = out.filter((x) => !x.error);
+  $('rc-print').hidden = !ok.length; // 印刷は答えが出たときだけ（#230）
   const lines = [];
   const bad = out.filter((x) => x.error).map((x) => `「${x.name}」`);
   if (bad.length) lines.push(`${bad.join('')}の分量は、0より大きい数字で入れてください。`);
@@ -443,3 +445,6 @@ enterToNext([$('from'), $('to'), $('have'), ...ROWS.flatMap((n) => [$(`name-${n}
 ROWS.forEach(syncUnit);
 refreshAdd();
 update();
+
+// 印刷する（#230）：作る分量のメモだけを A4 1枚に（ページの CSS の @media print）。押した回数は残さない
+$('rc-print').addEventListener('click', () => window.print());
