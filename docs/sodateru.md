@@ -512,3 +512,51 @@
 - 順番：「日数の計算のつづけて使う：四十九日と有給休暇の付与日から「あと何日」へ」のあと（同じ src/lib/tsuzuki.mjs・tests/tsuzuki.test.mjs・src/tools.mjs）
 - マージ：する
 - 足した：育てる山の補充（自動・2026-12-13）
+
+### [ ] 割り勘のつづけて使う：合計を傾斜割り勘の計算へ
+- やること：/warikan/ を「つづけて使う」（C-027 案A）にする。答えが出たら、計算カードの中の1つめの行が「傾斜割り勘の計算で、合計12,000円を開く」になり、`/warikan-keisha/#total=12000` を開く（同じ会計で、上司や幹事が多めに払う分け方にしたい人のため）。/warikan-keisha/ は合計の欄に手で入れたのと同じ形で入れ、案内まで動かし、すぐ # を消す
+  - src/tools.mjs の warikan に `carry: true`（touyu-dai と同じ形のコメント「つづけて使う（割り勘）：1つめの next に合計を渡す」）。next の文と順は変えない（1つめはもう warikan-keisha「多めに払う人がいるときの分け方を出す」）
+  - src/lib/tsuzuki.mjs に `warikanTsuzuki({ total })`（`touyuTsuzuki` と同じ形）。受けとる欄と範囲は、すでにある `TZ_WARIKAN`（`{ total }`・1億円まで）をそのまま使う（新しい TZ_ を作らない）。text は「で、合計」＋「12,000円」（赤ペン）＋「を開く」
+  - src/client/warikan.js：答えが出たときと消えたときに1つめの行を入れかえる（src/client/touyu.js の `carryHours` と同じ形。行の id は `tz-warikan-keisha`）。warikan.js はもう `#total=` を受けとる側でもある（割引から）ので、その `tzTake`・`tzFill` の行は変えない
+  - src/client/warikan-keisha.js：`#total=…` で開くと、合計の欄（`$('total')`）に入れ、計算と案内まで動かし、すぐ # を消す（src/client/warikan.js の11行目と74行目の `tzTake(TZ_WARIKAN)`・`tzLater`・`tzFill` と同じ形）
+  - docs/tools.md の割り勘の節（「## 割り勘 /warikan/・/warikan-keisha/」）に、送る側と受けとる側を1行ずつ（灯油代の「つづけて使う」の行と同じ書き方）
+- できあがりの条件：`npm run check` が緑。check-flow.py と check-fold.py が通る（行が計算カードに入っても答えが1画面に見える）。Playwright で 390px：/warikan/ に 12,000円・4人を入れると行が「傾斜割り勘の計算で、合計12,000円を開く」になり、押すと /warikan-keisha/ の合計の欄に 12,000 が入り、アドレスの # が消えている。人数を入れると答えが出る。合計を消すと /warikan/ の行は答えのないときの文に戻る。tests/tsuzuki.test.mjs に、12000 → `#total=12000`、0・1億円をこえる額・小数3けた以上は null を足す
+- 決まったこと：連絡 C-027（サイトの中の沼）の案A「数字を URL の # で引きつぎ、受けとったらすぐ消す（サーバーに送らない）」（claude/sakutto-handoff.md の「大事な決めごと」）。割り勘はもう割引から `#total=` を受けとっている（#163・docs/tools.md の「割り勘の受けとり」）。ほかのページへの広げ方は、灯油代 → 電気代（#221）とその逆向き・パーセント・日数（このファイルの山）と同じ形
+- 迷ったら：渡すのは合計だけ（人数・端数の単位・集める額は渡さない。傾斜割り勘は役ごとに人数を分けるので、人数を入れても合わない）。答えが出ていないときは null で、理由の文のまま。/warikan-keisha/ には `carry` を足さない（この項目は送る側が /warikan/ だけ）。warikan-keisha.js に足す変数は、ほかのファイルと重ならない名前（`keishaCarried` など。CLAUDE.md の「同じ名前の関数・変数を作らない」）。合計の欄の字の形（3けたごとのカンマ）は warikan.js の受けとりと同じ `fmt(…, 0)`
+- 読むファイル：src/lib/tsuzuki.mjs・tests/tsuzuki.test.mjs・src/client/tsuzuki.mjs・src/client/touyu.js（carryHours）・src/client/warikan.js・src/client/warikan-keisha.js・src/tools.mjs（warikan・warikan-keisha・carry のある行）・src/parts.mjs（tsuzukiHtml）・docs/tools.md の割り勘と灯油代の節
+- 順番：「電気代のつづけて使う：1日に使う時間を灯油代の計算へ」のあと（同じ src/lib/tsuzuki.mjs・tests/tsuzuki.test.mjs・src/tools.mjs）
+- マージ：する
+- 足した：育てる山の補充（自動・2026-12-18）
+
+### [ ] 利益率のつづけて使う：売値と原価を掛け率の計算へ
+- やること：/rieki-ritsu/ を「つづけて使う」（C-027 案A）にする。答えが出たら、計算カードの中の1つめの行が「掛け率の計算で、上代1,980円・下代1,287円を開く」になり、`/kakeritsu/#jodai=1980&gedai=1287` を開く（掛け率 → 利益率の #168 の逆向き。売値と原価から、何掛けで仕入れているかを見る人のため）。/kakeritsu/ は上代・下代の順に手で入れたのと同じ形で入れ、掛け率と粗利まで出し、すぐ # を消す
+  - src/tools.mjs の rieki-ritsu に `carry: true`（kakeritsu と同じ形のコメント「つづけて使う：1つめの next に売値と原価を渡す」）。next の文と順は変えない（1つめはもう kakeritsu「利益率から、何掛けで仕入れるかを出す」）
+  - src/lib/tsuzuki.mjs の `TZ_KAKERITSU` に `gedai: [0, 999999999]` を足す（割引からの `jodai`・`rate` はそのまま）。`riekiTsuzuki({ price, cost })`（`kakeTsuzuki` と同じ形。hash は `{ jodai: price, gedai: cost }`。text は「で、上代」＋「1,980円」（赤ペン）＋「・下代」＋「1,287円」（赤ペン）＋「を開く」）。売値・原価は rieki() の答えの `price`・`cost`（点線の答えの欄で出たほうも、答えの数字を使う）
+  - src/client/rieki.js：答えが出たときと消えたときに1つめの行を入れかえる（src/client/kakeritsu.js の105行目あたりの `tzRows({ 'tz-rieki-ritsu': … })` と同じ形。行の id は `tz-kakeritsu`）
+  - src/client/kakeritsu.js：受けとりの `['jodai', 'rate'].forEach` に `gedai` を足し、上代 → 下代の順に入れる（`remember(id, false)`・`tzFill`。下代の字の形は上代と同じ `fmt(…, 2)`）。`rate` と `gedai` の両方が来たときは何もしない（3つとも入ると答えの欄がなくなるため）
+  - docs/tools.md の利益率の節（「## 利益率 /rieki-ritsu/」）に送る側を1行、掛け率の節（「## 掛け率 /kakeritsu/」）の「つづけて使う」の行のすぐ下に受けとりを1行
+- できあがりの条件：`npm run check` が緑。check-flow.py と check-fold.py が通る。Playwright で 390px：/rieki-ritsu/ に売値 1,980円・原価 1,287円を入れると行が「掛け率の計算で、上代1,980円・下代1,287円を開く」になり、押すと /kakeritsu/ に上代 1,980・下代 1,287 が入って掛け率 65％（6.5掛け）が出て、アドレスの # が消えている。売値と利益率から原価を出したときも、出た原価で行ができる。割引 → 掛け率（`#jodai=…&rate=…`）は前と同じに動く。tests/tsuzuki.test.mjs に、1980・1287 → `#jodai=1980&gedai=1287`、原価0・原価が売値より大きい・小数3けた以上は null、`#jodai=1980&rate=65&gedai=1287` は受けとる側で使わないことを足す
+- 決まったこと：連絡 C-027 の案A（claude/sakutto-handoff.md の「大事な決めごと」）。掛け率 → 利益率は #168 で済（docs/tools.md の「掛け率の『つづけて使う』」「利益率の受けとり」）。逆向きを足す形は、灯油代 → 電気代（#221）と電気代 → 灯油代（このファイルの山）と同じ。掛け率は「上代・掛け率・下代のうち2つを入れると残りの1つ」（src/pages/kakeritsu.mjs の頭の注記）。掛け率はページのまとまりごとの表示で4番め（348表示・claude/search-data-sakutto.md の 11/11 の回）
+- 迷ったら：原価が売値より大きい（赤字）ときと、原価が0円のときは null で、理由の文のまま（掛け率は100％までなので）。原価が売値と同じ（10掛け）ときは渡す。利益率そのものは渡さない（掛け率のページに利益率の欄はないため）。上代・下代の字の形は、掛け率のページの受けとりで今の上代と同じ形にする。名前は `riekiTsuzuki`（src/lib と src/client のほかの名前と重ならない）。`TZ_KAKERITSU` の名前は変えない
+- 読むファイル：src/lib/tsuzuki.mjs・tests/tsuzuki.test.mjs・src/client/tsuzuki.mjs・src/client/rieki.js・src/client/kakeritsu.js（受けとりと tzRows）・src/lib/rieki.mjs（答えの形）・src/lib/kakeritsu.mjs・src/tools.mjs（rieki-ritsu・kakeritsu）・src/parts.mjs（tsuzukiHtml）・docs/tools.md の利益率と掛け率の節
+- 順番：「割り勘のつづけて使う：合計を傾斜割り勘の計算へ」のあと（同じ src/lib/tsuzuki.mjs・tests/tsuzuki.test.mjs・src/tools.mjs）
+- マージ：する
+- 足した：育てる山の補充（自動・2026-12-18）
+
+### [ ] 有給休暇の付与日数：早見表を印刷用のPDFにする
+- やること：/yukyu-fuyo/ の「有給休暇の付与日数の表」を、ほかの貼れる早見表（割引・希釈・洗剤の量）と同じ形の A4 1枚の PDF にし、表の上に「印刷用のPDF」のリンクを1行足す（職場の休憩室や事務所に貼る紙）。形は「洗濯洗剤の量：早見表を印刷用のPDFにする」（#232）と同じ
+  - src/prints.mjs の `PRINTS` に `yukyu`（題「有給休暇の付与日数の早見表」・path /yukyu-fuyo/・yearly false）。HTML の関数は `senzaiHtml` と同じ形（名前は `yukyuHtml`）（明朝の題・細い罫線・右下のすみにサイト名と QR の印）。`printHtml` に1行
+  - 中身：ページの表と同じもの（勤続 6か月〜6年6か月以上 × 週5日〜・週4日・週3日・週2日・週1日の日数）と、その下に1年の所定労働日数の1行（週4日 169〜216日 など）。下に「出勤率8割以上の人の日数です。」と、ページの表の下の文と同じ中身の1行（週4日以下で週30時間未満の人は、はたらく日数に合わせて少なくなる）と、出典の1行（「厚生労働省 千葉労働局のリーフレット」と `YUKYU_SRC` を「https://」を外して）
+  - 表の数字はページと同じ定数から作る：src/lib/yukyu.mjs の `YUKYU_TABLE`・`YUKYU_WEEKS`・`YUKYU_STEP_LONG`（もう export してある）を prints.mjs から読む。手で打ちこまない
+  - `python3 scripts/make-prints.py` で public/print/yukyu.pdf と src/data/prints.json を作ってコミット
+  - リンクは `printLink('yukyu')` を、src/pages/yukyu-fuyo.mjs の節 table の頭（`<div class="tbl-wrap">` の前）に
+  - 変えるファイルは src/prints.mjs・src/pages/yukyu-fuyo.mjs・public/print/yukyu.pdf・src/data/prints.json・src/tools.mjs（yukyu-fuyo の updated を作った日に）・テスト・docs/tools.md だけ。src/client/ のファイルは変えない
+  - テスト：tests/prints.test.mjs はそのまま通ること（PRINTS に足せば PDF と指紋を見る）。tests/yukyu.test.mjs はそのまま通ること
+  - docs/tools.md の有給休暇の付与日数の行（「日数の計算のつづけて使う」の項目で足した行。なければ「## 残業代」の節の最後）に「付与日数の早見表は印刷用のPDFもある」と短く
+- できあがりの条件：`npm run check` が緑。make-prints.py が QR のかさなりで止まらずに PDF を作る。PDF を画像にしたものを PR に（付けられないときは、手元で見た結果を PR の本文に）。/yukyu-fuyo/ に「印刷用のPDF（A4・1枚）」のリンクが出る。check-fold.py が通る（リンクは1画面めの下なので答えの位置は変わらない）
+- 決まったこと：答えのページに来る理由の③「自分の数字が残る（持ち帰る）」（連絡板 C-026）と、1ページを濃くする（連絡板 C-029・claude/sodatsu-spec.md の「量より濃さ」）。持ち帰れるもの＝印刷用の A4 の PDF・すみにサイト名と QR・数字はサイトのデータから作り手で打ちこまない・配るファイルに Canva の素材を入れない（このファイルの「洗濯洗剤の量：早見表を印刷用のPDFにする」の決まったこと・claude/sakutto-handoff.md の「貼れる早見表」）。表は厚生労働省（千葉労働局のリーフレット「労基法39条」）と同じで tests/yukyu.test.mjs が確かめている（src/lib/yukyu.mjs の頭の注記）
+- 迷ったら：確認日は書かない（src/lib/yukyu.mjs に確認日がなく、作らないため。出典の名前と URL だけ）。読みものの山の「4月に入った人の1年目：有給休暇はいつ何日？」と重ならないように、紙には表と上の3行だけ（説明の文や例を足さない）。行が少なく余るときは、行の高さを割引の早見表くらいに大きくする（行や列を足さない）。週5日の列の見出しはページと同じ「週5日〜」。年5日の取得義務は紙に入れない（ページの答えの表のもので、早見表の中身ではない）
+- 読むファイル：src/prints.mjs・scripts/make-prints.py（頭の注記）・scripts/print-html.mjs・src/pages/yukyu-fuyo.mjs（節 table）・src/lib/yukyu.mjs・src/pages/sentaku-senzai.mjs（printLink の置き方）・tests/prints.test.mjs・tests/yukyu.test.mjs・docs/tools.md
+- 順番：「液体肥料の薄め方：早見表を印刷用のPDFにする」（同じ src/prints.mjs・src/data/prints.json）と「日数の計算のつづけて使う：四十九日と有給休暇の付与日から「あと何日」へ」（同じ src/tools.mjs の yukyu-fuyo・docs/tools.md の有給の行）の両方のあと
+- マージ：する
+- 足した：育てる山の補充（自動・2026-12-18）
