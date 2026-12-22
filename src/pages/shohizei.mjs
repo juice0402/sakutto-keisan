@@ -16,7 +16,7 @@ const path = '/shohizei/';
 const SRC_RATE = 'https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/01.htm';
 const SRC_CUT = 'https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/zeiritsuhikisage.htm';
 
-const RATE_NOTE = { 10: 'ふつう', 8: '食品など', 1: '食品・2027年4月から' };
+const RATE_NOTE = { 10: 'ふつう', 8: '食品など', 1: '食品<br>2027年4月〜' };
 const TILES = TAX_RATES.map((r) => `<button type="button" class="tile" data-rate="${r}" aria-pressed="${r === 10}"><b>${r}%</b><small>${RATE_NOTE[r]}</small></button>`).join('');
 const MODES = [['floor', '切り捨て'], ['round', '四捨五入'], ['ceil', '切り上げ']];
 const MODE_ROW = `<div class="field unit-row" id="f-mode" hidden><p class="label" id="l-mode">1円未満</p><div class="seg" role="group" aria-labelledby="l-mode">${MODES.map(
