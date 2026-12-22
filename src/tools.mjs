@@ -118,7 +118,7 @@ export const TOOLS = [
     category: 'seikatsu',
     short: '税込と税抜の値段と、消費税はいくらか',
     published: true,
-    updated: '2026-10-31',
+    updated: '2026-12-22',
     related: ['percent', 'waribiki', 'warikan', 'tanka'],
     next: [['warikan', '税込の合計を、何人かで分ける'], ['waribiki', '税込の値段から、割引後の値段を出す']],
   },
