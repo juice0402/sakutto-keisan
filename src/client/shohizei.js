@@ -4,7 +4,7 @@ import { $, enterToNext, numericOnly, tidyOnBlur } from './ui.mjs';
 import { choiMemo } from './choimemo.mjs';
 import { imgReceipt } from './share-img.mjs';
 
-// 消費税の計算：税率のマス（はじめは10％）と、税抜か税込のあとから入れたほう。もう片方は点線の答えの欄
+// 消費税の計算：税率のマス（10％・8％・1％。はじめは10％）と、税抜か税込のあとから入れたほう。もう片方は点線の答えの欄
 // 結果はお店のレシート。消費税に1円未満の端数があるときだけ、レシートの下に「切り捨て・四捨五入・切り上げ」を出す
 let from = null; // 'net' か 'gross'（あとから入れたほう）
 let rate = 10;
@@ -15,6 +15,8 @@ const MODES = [...document.querySelectorAll('.seg-btn[data-mode]')];
 const NAME = { net: '税抜', gross: '税込' };
 const yen = (x) => fmt(x, 2);
 const memo = choiMemo('shohizei.png');
+// 8％と1％のときにレシートに出す印
+const MARK = { 8: '軽減税率の対象', 1: '飲食料品・2027年4月から' };
 
 function setNote(text = '', error = false) {
   $('r-note').hidden = !text;
@@ -33,7 +35,11 @@ function update() {
   TILES.forEach((t) => t.setAttribute('aria-pressed', String(Number(t.dataset.rate) === rate)));
   MODES.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
   $('f-mode').hidden = !(res.ok && res.frac);
-  $('r-reduced').hidden = rate !== 8;
+  $('r-reduced').hidden = !MARK[rate];
+  if (MARK[rate]) {
+    $('r-reduced-k').textContent = MARK[rate];
+    $('r-reduced-v').textContent = `${rate}%`;
+  }
   $('d-tax-k').textContent = `消費税（${rate}%）`;
   setNote(res.error || '', !!res.error);
   $('r-cap').textContent = NAME[out] || NAME.gross;
@@ -55,7 +61,7 @@ function update() {
     img: () => imgReceipt({
       lines: [{ k: NAME[out], v: yen(res[out]) }],
       rows: [['税抜', `${yen(res.net)}円`], [`消費税（${rate}%）`, `${yen(res.tax)}円`], ['税込', `${yen(res.gross)}円`]],
-      notes: rate === 8 ? ['軽減税率の対象'] : [],
+      notes: MARK[rate] ? [MARK[rate]] : [],
     }),
   });
 }

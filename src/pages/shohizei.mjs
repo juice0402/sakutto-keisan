@@ -1,5 +1,5 @@
-// 消費税の計算：税率（10％・8％のマス）と、税抜か税込のどちらか（あとから入れたほう。もう片方は点線の答えの欄）
-// 結果はお店のレシート（税抜・消費税・税込の行と、いちばん大きな答え。8％のときは「軽減税率対象」の印）
+// 消費税の計算：税率（10％・8％・1％のマス。はじめは10％）と、税抜か税込のどちらか（あとから入れたほう。もう片方は点線の答えの欄）
+// 結果はお店のレシート（税抜・消費税・税込の行と、いちばん大きな答え。8％のときは「軽減税率の対象」、1％のときは「飲食料品・2027年4月から」の印）
 // 消費税の1円未満は、端数があるときだけ「切り捨て・四捨五入・切り上げ」をレシートの下に出す（はじめは切り捨て）
 // ページに載せる計算例は tests/shohizei.test.mjs で確かめる
 import { toolBySlug } from '../tools.mjs';
@@ -12,11 +12,11 @@ import { stair, band, zReceipt } from '../zukai.mjs';
 
 const tool = toolBySlug('shohizei');
 const path = '/shohizei/';
-// 税率と軽減税率の対象の出典（国税庁）。2027年4月からの飲食料品の税率の引き下げは、法案が成立したら直す（国税庁の特設サイト）
+// 税率と軽減税率の対象の出典（国税庁）。2027年4月1日〜2029年3月31日の飲食料品の1％は、2026年12月に成立した法律（国税庁の特設サイト）
 const SRC_RATE = 'https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/01.htm';
 const SRC_CUT = 'https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/zeiritsuhikisage.htm';
 
-const RATE_NOTE = { 10: 'ふつう', 8: '食品など' };
+const RATE_NOTE = { 10: 'ふつう', 8: '食品など', 1: '食品<br>2027年4月〜' };
 const TILES = TAX_RATES.map((r) => `<button type="button" class="tile" data-rate="${r}" aria-pressed="${r === 10}"><b>${r}%</b><small>${RATE_NOTE[r]}</small></button>`).join('');
 const MODES = [['floor', '切り捨て'], ['round', '四捨五入'], ['ceil', '切り上げ']];
 const MODE_ROW = `<div class="field unit-row" id="f-mode" hidden><p class="label" id="l-mode">1円未満</p><div class="seg" role="group" aria-labelledby="l-mode">${MODES.map(
@@ -29,6 +29,8 @@ const QUICK_ROWS = QUICK.map(
   (p) => `<tr><td class="num">${fmt(p)}円</td>${TAX_RATES.map((r) => `<td class="num">${fmt(shohizei({ amount: p, from: 'net', rate: r }).gross)}</td>`).join('')}</tr>`,
 ).join('\n');
 const EX = shohizei({ amount: 1000, from: 'gross', rate: 10 });
+// 2027年4月からの食品の1％の計算例（tests/shohizei.test.mjs）
+const F1 = shohizei({ amount: 1980, from: 'net', rate: 1 });
 
 // 図解（#70）：レシートの式と、税込の帯（税抜1,980円・10％）
 const ZX = shohizei({ amount: 1980, from: 'net', rate: 10 });
@@ -43,7 +45,7 @@ const FAQS = [
   },
   {
     q: '2027年4月から食品の消費税は変わりますか？',
-    a: `<p>国税庁は、2027年4月1日から2年間、飲食料品の消費税率を引き下げる予定を<a href="${SRC_CUT}">特設サイト</a>で知らせています。法案が国会で成立した場合の話なので、決まったらこのツールも直します。</p>`,
+    a: `<p>2026年12月に法律が成立し、2027年4月1日から2029年3月31日までの2年間は、お酒と外食をのぞく飲食料品の消費税率が1％になります（<a href="${SRC_CUT}">国税庁の特設サイト</a>）。定期購読の新聞は8％のままで、税抜${fmt(1980)}円の食品なら1％の消費税は${F1.tax}円、税込${fmt(F1.gross)}円です。</p>`,
   },
   {
     q: '税込から税抜はどう出しますか？',
@@ -93,7 +95,7 @@ export default function render() {
 
 <div class="calc" id="calc">
   <div class="box-rows">
-    <div class="tiles tiles-2" role="group" aria-label="税率をえらぶ">${TILES}</div>
+    <div class="tiles" role="group" aria-label="税率をえらぶ">${TILES}</div>
     <div class="pair">${boxField('net', '税抜', '円', '1,980')}${boxField('gross', '税込', '円', '2,178')}</div>
   </div>
   <div class="receipt" aria-live="polite">
@@ -105,7 +107,7 @@ export default function render() {
       <div><dt id="d-tax-k">消費税（10%）</dt><dd id="d-tax">—</dd></div>
       <div><dt>税込</dt><dd id="d-gross">—</dd></div>
     </dl>
-    <p class="rc-host" id="r-reduced" hidden><span>軽減税率の対象</span><span>8%</span></p>
+    <p class="rc-host" id="r-reduced" hidden><span id="r-reduced-k">軽減税率の対象</span><span id="r-reduced-v">8%</span></p>
     <p class="rc-foot" id="r-foot">税抜か税込の値段を入れてください</p>
     ${RECEIPT_EDGE}
   </div>
@@ -131,7 +133,7 @@ ${QUICK_ROWS}
 </tbody>
 </table></div>
 <p class="note">税込（円）です。1円未満は切り捨て。</p>
-<p>税率と軽減税率の対象は<a href="${SRC_RATE}">国税庁のページ</a>にあります。</p>`,
+<p>税率と軽減税率の対象は<a href="${SRC_RATE}">国税庁のページ</a>に、2027年4月からの食品の1％は<a href="${SRC_CUT}">国税庁の特設サイト</a>にあります。</p>`,
 )}
 ${section('scenes', '使う場面の例', SCENES)}
 ${section('mistakes', 'まちがえやすいところ', MISTAKES)}
@@ -142,13 +144,13 @@ ${relatedHtml(tool)}
 `;
   const html = page({
     path,
-    title: '消費税の計算｜税込・税抜の値段と消費税（10％・8％）',
-    description: `消費税を計算します。税抜${fmt(1980)}円は10％で税込${fmt(shohizei({ amount: 1980, from: 'net', rate: 10 }).gross)}円、8％で${fmt(shohizei({ amount: 1980, from: 'net', rate: 8 }).gross)}円です。税込${fmt(EX.gross)}円なら消費税は${fmt(EX.tax)}円で税抜${fmt(EX.net)}円。1円未満の端数の扱いも変えられ、よくある値段${QUICK.length}通りの早見表もあります。`,
+    title: '消費税の計算｜税込・税抜の値段と消費税（10％・8％・1％）',
+    description: `消費税を計算します。税抜${fmt(1980)}円は10％で税込${fmt(shohizei({ amount: 1980, from: 'net', rate: 10 }).gross)}円、8％で${fmt(shohizei({ amount: 1980, from: 'net', rate: 8 }).gross)}円、2027年4月からの食品の1％で${fmt(F1.gross)}円です。税込${fmt(EX.gross)}円なら消費税は${fmt(EX.tax)}円で税抜${fmt(EX.net)}円。1円未満の端数の扱いも変えられ、よくある値段${QUICK.length}通りの早見表もあります。`,
     breadcrumbs: [
       { name: 'ホーム', path: '/' },
       { name: tool.name, path },
     ],
-    jsonLd: [toolLd(tool, '税率（10％・8％）と税抜か税込の値段から、税込・税抜・消費税を出す計算ツール。'), faqLd(FAQS)],
+    jsonLd: [toolLd(tool, '税率（10％・8％・1％）と税抜か税込の値段から、税込・税抜・消費税を出す計算ツール。'), faqLd(FAQS)],
     theme: themeOf(tool),
     ogImage: `/og/${tool.slug}.png`,
     scripts: ['shohizei.js'],
