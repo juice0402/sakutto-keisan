@@ -9,9 +9,10 @@ import { dateField } from '../fields.mjs';
 import { FURUSATO_TETSUZUKI_SOURCES } from '../data/furusato.mjs';
 import { hikkoshiPlan } from '../lib/furusato-hikkoshi.mjs';
 import { weekdayOf } from '../lib/hizuke.mjs';
+import { TETSUZUKI_YEAR } from '../furusato-year.mjs';
 import { stair, zBox, zCal } from '../zukai.mjs';
 
-const YEAR = 2026; // 本文の例の寄付の年（1月1日に次の年へ。src/pages/furusato-tetsuzuki.mjs と同じ）
+const YEAR = TETSUZUKI_YEAR; // 本文の例の寄付の年（src/pages/furusato-tetsuzuki.mjs と同じ）
 const jaDate = (s) => `${Number(s.slice(0, 4))}年${Number(s.slice(5, 7))}月${Number(s.slice(8))}日`;
 const d = (y, m, dd) => ({ y, m, d: dd });
 const reiwa = (y) => y - 2018;

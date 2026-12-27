@@ -8,8 +8,9 @@ import { relatedHtml, toolLd, themeOf, memoHtml } from '../parts.mjs';
 import { FURUSATO_SOURCES, FURUSATO_SEIDO_SOURCES, FURUSATO_YEARS } from '../data/furusato.mjs';
 import { furusatoLimit, furusatoBreakdown } from '../lib/furusato.mjs';
 import { fmt } from '../lib/number.mjs';
+import { FURUSATO_YEAR } from '../furusato-year.mjs';
 
-const YEAR = 2026; // はじめにえらんでおく寄付の年（見た人のブラウザの年にあわせて、スクリプトがえらび直す）
+const YEAR = FURUSATO_YEAR; // はじめにえらんでおく寄付の年（ビルドした日の年。見た人のブラウザの年にあわせて、スクリプトがえらび直す）
 const YEARS = [YEAR, YEAR + 1];
 const jaDate = (s) => `${Number(s.slice(0, 4))}年${Number(s.slice(5, 7))}月${Number(s.slice(8))}日`;
 const reiwa = (y) => y - 2018;
@@ -20,19 +21,32 @@ export const SEIDO_ITEMS = [
   { from: 2026, when: '2026年の寄付から', what: '所得税の基礎控除などが変わり、上限の目安の計算も変わる' },
   { from: 2026, when: '2026年10月から', what: '自治体が使えるお金を寄付の52.5%以上に。返礼品の3割以下は同じ' },
   { from: 2027, when: '2027年の寄付から', what: '住民税の特例控除は193万円まで。給与収入1億円ほどの人の額' },
+  { from: 2028, when: '2028年の寄付から', what: '所得税の基礎控除の上乗せが小さくなり、給与所得控除の最低保障額は69万円に' },
 ];
 const TAG = { old: '前から', now: 'この年', later: 'まだ' };
 const kindOf = (from, y) => (from < y ? 'old' : from === y ? 'now' : 'later');
 const newCount = (y) => SEIDO_ITEMS.filter((x) => x.from === y).length;
 
 // 使う場面の例：年収1,000万円・ひとりが上限の目安まで寄付したときの特例控除（tests/furusato.test.mjs）
-const EX_LIMIT = furusatoLimit({ income: 10000000 }, FURUSATO_YEARS[2026]).limit;
-export const SEIDO_EX = { limit: EX_LIMIT, tokurei: furusatoBreakdown({ donation: EX_LIMIT, income: 10000000 }, FURUSATO_YEARS[2026]).tokurei };
+const EX_LIMIT = furusatoLimit({ income: 10000000 }, FURUSATO_YEARS[YEAR]).limit;
+export const SEIDO_EX = { limit: EX_LIMIT, tokurei: furusatoBreakdown({ donation: EX_LIMIT, income: 10000000 }, FURUSATO_YEARS[YEAR]).tokurei };
+
+// 年ごとの文（よくある質問の「この年は上限が変わるか」と、ページの説明文）
+const YEAR_TEXT = {
+  2026: {
+    faq: '<p>上限の計算に使う控除の数字が変わります。<a href="/furusato/">上限の目安</a>は2026年の数字で計算しています。</p>',
+    desc: 'ふるさと納税の制度の変更点を、寄付の年ごとにまとめました。2026年の寄付から控除の数字が見直され、2026年10月から自治体の基準が変わり、2027年の寄付から住民税の特例控除に193万円の上限がつきます。',
+  },
+  2027: {
+    faq: '<p>控除の数字は2026年と同じで、住民税の特例控除に193万円の上限がつきます。<a href="/furusato/">上限の目安</a>は2027年の数字で計算しています。</p>',
+    desc: 'ふるさと納税の制度の変更点を、寄付の年ごとにまとめました。2027年の寄付から住民税の特例控除に193万円の上限がつき、2028年の寄付から所得税の基礎控除の上乗せが小さくなります。2026年10月からの自治体の基準ものせています。',
+  },
+}[YEAR];
 
 const FAQS = [
   {
     q: `${YEAR}年は上限が変わりますか？`,
-    a: `<p>上限の計算に使う控除の数字が変わります。<a href="/furusato/">上限の目安</a>は${YEAR}年の数字で計算しています。</p>`,
+    a: YEAR_TEXT.faq,
   },
   {
     q: '193万円の上限は、だれにかかりますか？',
@@ -105,6 +119,7 @@ ${section(
 <tr><td class="nw">2026年4月1日</td><td>指定の取り消しの期間が、2年から3年以内になりました。</td></tr>
 <tr><td class="nw">2026年10月1日</td><td>自治体が使えるお金を寄付の52.5%以上にする決まりです。2029年10月からの指定で60%以上まで上げ、使い道も公表します。取り消しは5年前までの違反も対象です。</td></tr>
 <tr><td class="nw">2027年の寄付</td><td>住民税の特例控除の額に、193万円の上限がつきます。寄付の額そのものと、住民税の基本分の控除は変わりません。</td></tr>
+<tr><td class="nw">2028年の寄付</td><td>所得税の基礎控除は、合計所得132万円以下で99万円、132万円をこえると62万円になります。給与所得控除の最低保障額は69万円です。</td></tr>
 </tbody>
 </table></div>
 <p>自治体が使えるお金は、寄付から返礼品や送料などの募集の費用を引いた額です。${YEAR}年の寄付は、令和${reiwa(YEAR)}年分の所得税と令和${reiwa(YEAR) + 1}年度の住民税で計算します。</p>
@@ -114,8 +129,8 @@ ${section(
 ${section(
   'scenes',
   '使う場面の例',
-  `<p>2026年12月に寄付するとき。2026年の寄付なので、上のマスで2026年をえらぶと、この年からの変更は${newCount(2026)}つです。控除は令和8年分の所得税と、2027年6月からの令和9年度の住民税で受けます。年内の締め切りは<a href="/furusato/shimekiri/">ふるさと納税はいつまで</a>にまとめています。</p>
-<p>193万円の上限が自分にかかるかを見たいとき。2026年の寄付の計算では、年収1,000万円・ひとりの上限の目安は${fmt(SEIDO_EX.limit)}円です。その額を寄付したときの住民税の特例控除は${fmt(SEIDO_EX.tokurei)}円で、193万円にはとどきません。特例控除の額は<a href="/furusato/uchiwake/">控除の内わけ</a>で出せます。</p>
+  `<p>${YEAR}年12月に寄付するとき。${YEAR}年の寄付なので、上のマスで${YEAR}年をえらぶと、この年からの変更は${newCount(YEAR)}つです。控除は令和${reiwa(YEAR)}年分の所得税と、${YEAR + 1}年6月からの令和${reiwa(YEAR) + 1}年度の住民税で受けます。年内の締め切りは<a href="/furusato/shimekiri/">ふるさと納税はいつまで</a>にまとめています。</p>
+<p>193万円の上限が自分にかかるかを見たいとき。${YEAR}年の寄付の計算では、年収1,000万円・ひとりの上限の目安は${fmt(SEIDO_EX.limit)}円です。その額を寄付したときの住民税の特例控除は${fmt(SEIDO_EX.tokurei)}円で、193万円にはとどきません。特例控除の額は<a href="/furusato/uchiwake/">控除の内わけ</a>で出せます。</p>
 <p>1万円の寄付で、自治体の基準を数字にしたいとき。返礼品の費用は3,000円以下で、2026年10月からは自治体が使えるお金が5,250円以上です。2029年10月からの指定では、6,000円以上になります。</p>`,
 )}
 
@@ -139,7 +154,7 @@ ${relatedHtml(tool)}
   const html = page({
     path,
     title: `ふるさと納税の制度の変更点｜${YEAR}年・${YEAR + 1}年の寄付の改正で変わること`,
-    description: `ふるさと納税の制度の変更点を、寄付の年ごとにまとめました。${YEAR}年の寄付から控除の数字が見直され、${YEAR}年10月から自治体の基準が変わり、${YEAR + 1}年の寄付から住民税の特例控除に193万円の上限がつきます。`,
+    description: YEAR_TEXT.desc,
     breadcrumbs: [
       { name: 'ホーム', path: '/' },
       { name: toolBySlug('furusato').name, path: '/furusato/' },

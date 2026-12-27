@@ -14,9 +14,10 @@ import { weekdayOf } from '../lib/hizuke.mjs';
 import { FURUSATO_CAL_LINKS } from './furusato-calendar.mjs';
 import { MEMO_MAX_ROWS, MEMO_NAME_MAX } from '../lib/furusato-memo.mjs';
 import { HENREIHIN_LIVE, HENREIHIN_MODE, HENREIHIN_CATS } from '../data/henreihin.mjs';
+import { TETSUZUKI_YEAR } from '../furusato-year.mjs';
 import { stair, band, zBox, zCal } from '../zukai.mjs';
 
-const YEAR = 2026; // 寄付の年（本文の表。1月1日に次の年へ。src/pages/furusato.mjs と同じ）
+const YEAR = TETSUZUKI_YEAR; // 寄付の年（本文の表。ビルドした日から。1月10日までは前の年の寄付の手続き）
 const jaDate = (s) => `${Number(s.slice(0, 4))}年${Number(s.slice(5, 7))}月${Number(s.slice(8))}日`;
 const dw = (d) => `${d.y}年${d.m}月${d.d}日（${weekdayOf(d)}）`;
 const NOSCRIPT = '<noscript><p class="tag-note is-error">このツールを使うには、JavaScriptを有効にしてください。</p></noscript>';
