@@ -235,3 +235,21 @@ test('制度の変更点の本文：使う場面の例・まちがえやすい�
   assert.deepEqual([10000 * 0.3, 10000 * 0.525, 10000 * 0.6, 10000 - 10000 * 0.525], [3000, 5250, 6000, 4750]); // 1万円の寄付
   assert.deepEqual([2026 - 2018 + 1, 2027 - 2018 + 1], [9, 10]); // 令和9年度・令和10年度の住民税
 });
+
+test('2027年の寄付（令和9年分・令和10年度）：控除の数字は2026年と同じで、特例控除に193万円の上限', () => {
+  const Y2027 = FURUSATO_YEARS[2027];
+  assert.deepEqual([Y2027.incomeTaxYear, Y2027.residentTaxYear, Y2027.tokureiMax, Y2026.tokureiMax], ['令和9年分', '令和10年度', 1930000, Infinity]);
+  const { year: a, incomeTaxYear: b, residentTaxYear: c, tokureiMax: d, ...same } = Y2027;
+  const { year: e, incomeTaxYear: f, residentTaxYear: g, tokureiMax: h, ...same26 } = Y2026;
+  assert.deepEqual(same, same26);
+  // 年収1億円までは2026年と同じ。所得割が965万円をこえる（この置き方で給与収入1億1,590万円から）と193万円で止まる
+  for (const m of [300, 500, 1000, 3000, 10000]) assert.equal(lim(m, {}, Y2027), lim(m), `${m}万円`);
+  assert.deepEqual([lim(11580, {}, Y2027), lim(11590, {}, Y2027), lim(20000, {}, Y2027)], [4381000, 4382000, 4382000]);
+  assert.equal(lim(20000), 7631000); // 2026年の寄付なら止まらない
+  assert.equal(limitOf(12000000, 0.45, 1930000), 4382000); // 193万円 ÷ 44.055% ＋ 2,000円
+  const n = furusatoFromNotice({ shotokuwari: 12000000, rate: 0.45 }, 1930000);
+  assert.deepEqual([n.cap, n.capped, n.limit], [1930000, true, 4382000]);
+  assert.equal(furusatoFromNotice({ shotokuwari: 235500, rate: 0.05 }, 1930000).capped, false);
+  const b2 = furusatoBreakdown({ donation: 5000000, income: man(20000) }, Y2027);
+  assert.deepEqual([b2.tokurei, b2.capped], [1930000, true]);
+});

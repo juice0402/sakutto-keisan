@@ -12,9 +12,21 @@ import { FURUSATO_YEARS, FURUSATO_SOURCES, FURUSATO_FUUFU_SOURCES } from '../dat
 import { fmt } from '../lib/number.mjs';
 import { stair, band, zBox } from '../zukai.mjs';
 import { FURUSATO_CAL_LINKS } from './furusato-calendar.mjs';
+import { FURUSATO_YEAR } from '../furusato-year.mjs';
 
-const YEAR = 2026; // 寄付の年（1月1日に次の年へ。src/data/furusato.mjs に足してから）
+const YEAR = FURUSATO_YEAR; // 寄付の年（ビルドした日の年。次の年の数字は src/data/furusato.mjs に先に足す）
 const CFG = FURUSATO_YEARS[YEAR];
+// よくある質問の「何で計算」「次の年から変わること」（年ごと。数字は src/data/furusato.mjs の出典で確かめたもの）
+const YEAR_FAQ = {
+  2026: {
+    how: '給与所得控除の最低保障額74万円と、所得税の基礎控除の引き上げを入れています。',
+    next: '<p>住民税の特例控除に193万円の上限がつきます。給与収入1億円ほどの人の額です。ほかの変更とあわせて<a href="/furusato/seido/">制度の変更点</a>にまとめました。</p>',
+  },
+  2027: {
+    how: '控除の数字は2026年の寄付と同じで、住民税の特例控除の193万円の上限も入れています。',
+    next: '<p>所得税の基礎控除の上乗せが小さくなり、給与所得控除の最低保障額は69万円になります。ほかの変更とあわせて<a href="/furusato/seido/">制度の変更点</a>にまとめました。</p>',
+  },
+}[YEAR];
 const yen = (x) => `${fmt(x)}円`;
 const jaDate = (s) => `${Number(s.slice(0, 4))}年${Number(s.slice(5, 7))}月${Number(s.slice(8))}日`;
 
@@ -108,11 +120,11 @@ const FAQS = [
   },
   {
     q: `${YEAR}年の寄付は何で計算していますか？`,
-    a: `<p>${CFG.incomeTaxYear}の所得税と${CFG.residentTaxYear}の住民税です。給与所得控除の最低保障額74万円と、所得税の基礎控除の引き上げを入れています。</p>`,
+    a: `<p>${CFG.incomeTaxYear}の所得税と${CFG.residentTaxYear}の住民税です。${YEAR_FAQ.how}</p>`,
   },
   {
     q: `${YEAR + 1}年の寄付から変わることは？`,
-    a: '<p>住民税の特例控除に193万円の上限がつきます。給与収入1億円ほどの人の額です。ほかの変更とあわせて<a href="/furusato/seido/">制度の変更点</a>にまとめました。</p>',
+    a: YEAR_FAQ.next,
   },
 ];
 
@@ -556,7 +568,7 @@ const RANGE = ['〜195万', '〜330万', '〜695万', '〜900万', '〜1800万',
 const RANGE_TEXT = ['195万円まで', '330万円まで', '695万円まで', '900万円まで', '1,800万円まで', '4,000万円まで', '4,000万円をこえる'];
 const RATE_TILES = TOKUREI_BANDS.map(([, r], i) => `<button type="button" class="tile" data-rate="${r}" aria-pressed="false"><b>${Math.round(r * 100)}%</b><small>${RANGE[i]}</small></button>`).join('\n      ');
 const RATE_ROWS = TOKUREI_BANDS.map(([, r], i) => `<tr><td class="num">${Math.round(r * 100)}%</td><td>${RANGE_TEXT[i]}</td><td class="num">${(tokureiRatio(r) * 100).toFixed(3).replace(/\.?0+$/, '')}%</td></tr>`).join('\n');
-const EX2 = furusatoFromNotice({ shotokuwari: 235500, rate: 0.05 });
+const EX2 = furusatoFromNotice({ shotokuwari: 235500, rate: 0.05 }, CFG.tokureiMax);
 // 図解（#80）：決定通知書の所得割から控除上限額へと、所得割の帯の20%（特例分はここまで）
 export const Z_JOUGEN = { cap: EX2.cap, limit: EX2.limit };
 const J_ZUKAI = stair(zBox('決定通知書の所得割', yen(235500)), { b: '×20% ÷ 84.895%', small: '＋2,000円' }, zBox('控除上限額', `約${yen(EX2.limit)}`, true), ['上限 ＝ 所得割 × 20% ÷ 割合 ＋ 2,000円', '割合 ＝ 90% − 所得税率 × 1.021', `例：所得割235,500円・所得税率5%なら、${yen(EX2.cap)} ÷ 84.895% ＋ 2,000円で、上限は約${yen(EX2.limit)}です。`]);
@@ -597,7 +609,7 @@ function renderJougen() {
 <h1>${tool.name}</h1>
 <p class="lead">決定通知書の所得割から上限を出します。</p>
 
-<div class="calc" id="calc">
+<div class="calc" id="calc"${Number.isFinite(CFG.tokureiMax) ? ` data-max="${CFG.tokureiMax}"` : ''}>
   <div class="box-rows">
     ${boxField('shotokuwari', '住民税の所得割', '円', '235,500', '', '決定通知書の所得割の額（市と県の合計）')}
     <div class="tiles tiles-4" role="group" aria-label="所得税の税率">
@@ -609,7 +621,7 @@ function renderJougen() {
     <button type="button" class="clear-btn doc-clear" id="clear">クリア</button>
     <p class="doc-sum"><span class="doc-sum-k">上限の目安</span><span class="doc-sum-v"><b id="r-num">？</b>円</span></p>
     <table class="doc-table fz-table"><tbody>
-      <tr><td>所得割 × 20%</td><td id="d-cap">—</td></tr>
+      <tr><td id="d-cap-k">所得割 × 20%</td><td id="d-cap">—</td></tr>
       <tr><td id="d-ratio-k">特例控除の割合</td><td id="d-ratio">—</td></tr>
       <tr><td>住民税から減る（ワンストップ）</td><td id="d-back">—</td></tr>
     </tbody></table>

@@ -7,6 +7,7 @@ const memo = memoOnly();
 
 // 控除上限額の計算：住民税の決定通知書の所得割と、所得税率のマスから
 let rate = null;
+const MAX = Number($('calc').dataset.max) || Infinity; // 特例控除の上限（2027年の寄付から193万円）
 const pct = (x) => `${fmt(x * 100, 3)}%`;
 
 function setNote(text = '', error = false) {
@@ -16,10 +17,11 @@ function setNote(text = '', error = false) {
 }
 
 function update() {
-  const res = furusatoFromNotice({ shotokuwari: parseNum($('shotokuwari').value), rate });
+  const res = furusatoFromNotice({ shotokuwari: parseNum($('shotokuwari').value), rate }, MAX);
   document.querySelectorAll('.tile[data-rate]').forEach((t) => t.setAttribute('aria-pressed', String(Number(t.dataset.rate) === rate)));
   $('f-shotokuwari').classList.toggle('has-error', res.field === 'shotokuwari');
   setNote(res.error || '', !!res.error);
+  $('d-cap-k').textContent = res.capped ? '特例控除の上限' : '所得割 × 20%';
   $('d-ratio-k').textContent = rate === null ? '特例控除の割合' : `特例控除の割合（${fmt(rate * 100)}%）`;
   if (!res.ok || res.none) {
     $('r-num').textContent = res.none ? '—' : '？';

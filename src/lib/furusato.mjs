@@ -37,8 +37,11 @@ const fzIncomeTax = (taxable) => {
 /** 特例控除の割合（90% − 所得税率 × 1.021）。小数の誤差を消す */
 export const tokureiRatio = (rate) => Number((0.9 - rate * 1.021).toFixed(6));
 
+/** 特例控除の上限：所得割の20%と、その年の上限（2027年の寄付から193万円）の低いほう */
+export const tokureiCap = (shotokuwari, max = Infinity) => Math.min(Math.floor(shotokuwari * 0.2), max);
+
 /** 所得割（調整控除のあと）と所得税率から上限の目安（1,000円未満切り捨て） */
-export const limitOf = (shotokuwari, rate) => fzFloor((shotokuwari * 0.2) / tokureiRatio(rate) + 2000, 1000);
+export const limitOf = (shotokuwari, rate, max = Infinity) => fzFloor(Math.min(shotokuwari * 0.2, max) / tokureiRatio(rate) + 2000, 1000);
 
 /** 給与所得（年収 − 給与所得控除） */
 export function kyuyoShotoku(income, cfg) {
@@ -110,7 +113,7 @@ export function furusatoLimit({ income, spouse = false, spouseIncome = null, kou
   const sabun = diff + Math.max(0, itBasic - cfg.basicIncomeTaxBase);
   const rateBase = taxable - sabun;
   const rate = rateBase < 0 ? 0 : fzBandValue(TOKUREI_BANDS, rateBase);
-  const limit = limitOf(shotokuwari, rate);
+  const limit = limitOf(shotokuwari, rate, cfg.tokureiMax);
   return {
     ok: true,
     none: false,
@@ -205,7 +208,7 @@ export function furusatoBreakdown({ donation, income, spouse = false, koukou = 0
   const itTax = Math.floor(fzIncomeTax(r.itTaxable) * 1.021);
   const it = Math.min(Math.round(base * itRate * 1.021), itTax);
   const kihon = Math.round(base * 0.1);
-  const cap = Math.floor(r.shotokuwari * 0.2);
+  const cap = tokureiCap(r.shotokuwari, cfg.tokureiMax);
   const raw = base * tokureiRatio(r.rate);
   const capped = raw > cap;
   // 特例分は、所得税と基本分の残りを埋める額（税率が同じなら合計で寄付額 − 2,000円）。四捨五入の1円のずれを出さない
@@ -218,14 +221,14 @@ export function furusatoBreakdown({ donation, income, spouse = false, koukou = 0
  * 控除上限額の計算：住民税の決定通知書の所得割（調整控除のあと・税額控除の前）と、所得税率から
  * @param {{shotokuwari:number|null, rate:number|null}} p
  */
-export function furusatoFromNotice({ shotokuwari, rate }) {
+export function furusatoFromNotice({ shotokuwari, rate }, max = Infinity) {
   if (shotokuwari === null || shotokuwari === undefined) return { ok: false, empty: true, missing: 'shotokuwari' };
   if (!Number.isFinite(shotokuwari) || shotokuwari < 0) return { ok: false, error: '所得割の額を入れてください。', field: 'shotokuwari' };
   if (shotokuwari > 1e9) return { ok: false, error: '所得割は10億円までにしてください。', field: 'shotokuwari' };
   if (rate === null || rate === undefined) return { ok: false, empty: true, missing: 'rate' };
   if (shotokuwari === 0) return { ok: true, none: true, shotokuwari: 0, rate, limit: 0 };
-  const cap = Math.floor(shotokuwari * 0.2);
+  const cap = tokureiCap(shotokuwari, max);
   const ratio = tokureiRatio(rate);
-  const limit = limitOf(shotokuwari, rate);
-  return { ok: true, none: false, shotokuwari, rate, cap, ratio, limit, jumin: limit - 2000 };
+  const limit = limitOf(shotokuwari, rate, max);
+  return { ok: true, none: false, shotokuwari, rate, cap, capped: cap < Math.floor(shotokuwari * 0.2), ratio, limit, jumin: limit - 2000 };
 }
