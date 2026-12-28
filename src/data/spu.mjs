@@ -19,19 +19,19 @@ const KDREAMS = 'https://keirin.kdreams.jp/special/spu/';
 export const SPU_BASE = 1;
 
 export const SPU_ITEMS = [
-  { id: 'card', label: '楽天カード', name: '楽天カード', rate: 2, parts: [{ rate: 1, cap: null, taxIn: true }, { rate: 1, cap: 1000 }], cond: '楽天カードで支払う。通常分の＋1は上限なし、特典分の＋1は上限1,000（プレミアムカードは5,000）', url: SPU_PAGE, checked: '2026-10-23' },
-  { id: 'mobile', label: 'モバイル', name: '楽天モバイル', rate: 4, cap: 2000, cond: '対象のプランを契約して、エントリーする', url: SPU_PAGE, checked: '2026-10-23' },
+  { id: 'card', label: '楽天カード', name: '楽天カード', rate: 2, parts: [{ rate: 1, cap: null, taxIn: true }, { rate: 1, cap: 1000 }], cond: '楽天カードで支払う。通常分の＋1は上限なし、特典分の＋1は上限1,000（プレミアムカードは5,000）', url: SPU_PAGE, checked: '2026-12-20' },
+  { id: 'mobile', label: 'モバイル', name: '楽天モバイル', rate: 4, cap: 2000, cond: '対象のプランを契約して、エントリーする', url: SPU_PAGE, checked: '2026-12-20' },
   { id: 'carrier', label: 'キャリア決済', name: '楽天モバイルキャリア決済', rate: 2, cap: 1000, cond: 'Androidで月2,000円以上。エントリーする', url: CARRIER, checked: '2026-10-23' },
   { id: 'hikari', label: 'ひかり', name: 'Rakuten Turbo・楽天ひかり', rate: 2, cap: 1000, cond: '契約して、エントリーする', url: TURBO, checked: '2026-10-23' },
   { id: 'bank', label: '楽天銀行', name: '楽天銀行', rate: 0.5, cap: 1000, cond: 'カードの引き落としで＋0.3、給与や年金の受け取りで＋0.2', url: BANK, checked: '2026-10-23' },
   { id: 'toushin', label: '投資信託', name: '楽天証券（投資信託）', rate: 0.5, cap: 2000, cond: 'ポイントを1以上使って、月3万円以上', url: SEC, checked: '2026-10-23' },
   { id: 'beikabu', label: '米国株', name: '楽天証券（米国株式）', rate: 0.5, cap: 2000, cond: '円で払い、ポイントを1以上使って、月3万円以上', url: SEC, checked: '2026-10-23' },
-  { id: 'wallet', label: 'ウォレット', name: '楽天ウォレット', rate: 0.5, cap: 1000, cond: '暗号資産の現物を月3万円以上', url: SPU_PAGE, checked: '2026-10-23' },
-  { id: 'books', label: 'ブックス', name: '楽天ブックス', rate: 0.5, cap: 500, cond: '1回3,000円以上の注文（税込・クーポンのあと）', url: SPU_PAGE, checked: '2026-10-23' },
-  { id: 'kobo', label: 'Kobo', name: '楽天Kobo', rate: 0.5, cap: 500, cond: '1回3,000円以上の注文（税込・クーポンのあと）', url: SPU_PAGE, checked: '2026-10-23' },
-  { id: 'fashion', label: 'Fashion', name: 'Rakuten Fashion', rate: 0.5, cap: 1000, cond: 'アプリで1回5,000円以上の注文', url: SPU_PAGE, checked: '2026-10-23' },
-  { id: 'travel', label: 'トラベル', name: '楽天トラベル', rate: 1, cap: 1000, cond: '5,000円以上を予約して旅行する（バスはのぞく）', url: SPU_PAGE, checked: '2026-10-23' },
-  { id: 'beauty', label: 'ビューティ', name: '楽天ビューティ', rate: 0.5, cap: 500, cond: '3,000円以上をネットで予約して来店する', url: SPU_PAGE, checked: '2026-10-23' },
+  { id: 'wallet', label: 'ウォレット', name: '楽天ウォレット', rate: 0.5, cap: 1000, cond: '暗号資産の現物を月3万円以上', url: SPU_PAGE, checked: '2026-12-20' },
+  { id: 'books', label: 'ブックス', name: '楽天ブックス', rate: 0.5, cap: 500, cond: '1回3,000円以上の注文（税込・クーポンのあと）', url: SPU_PAGE, checked: '2026-12-20' },
+  { id: 'kobo', label: 'Kobo', name: '楽天Kobo', rate: 0.5, cap: 500, cond: '1回3,000円以上の注文（税込・クーポンのあと）', url: SPU_PAGE, checked: '2026-12-20' },
+  { id: 'fashion', label: 'Fashion', name: 'Rakuten Fashion', rate: 0.5, cap: 1000, cond: 'アプリで1回5,000円以上の注文', url: SPU_PAGE, checked: '2026-12-20' },
+  { id: 'travel', label: 'トラベル', name: '楽天トラベル', rate: 1, cap: 1000, cond: '5,000円以上を予約して旅行する（バスはのぞく）', url: SPU_PAGE, checked: '2026-12-20' },
+  { id: 'beauty', label: 'ビューティ', name: '楽天ビューティ', rate: 0.5, cap: 500, cond: '3,000円以上をネットで予約して来店する', url: SPU_PAGE, checked: '2026-12-20' },
   { id: 'famima', label: 'ファミマ', name: '楽天ポイントカード＋ファミリーマート', rate: 0.5, cap: 500, cond: '楽天ポイントカードを見せて月3,000円以上', url: FAMIMA, checked: '2026-10-23' },
   { id: 'denki', label: 'でんき', name: '楽天でんき', rate: 0.5, cap: 1000, cond: '前の月の利用が5,500円以上で、カードで支払う', url: DENKI, checked: '2026-10-23' },
   { id: 'rakuma', label: 'ラクマ', name: '楽天ラクマ', rate: 0.5, cap: 500, cond: '月2,000円以上を売って、発送を通知する', url: RAKUMA, checked: '2026-10-23' },
@@ -44,7 +44,7 @@ export const SPU_MAX = SPU_BASE + SPU_ITEMS.reduce((s, x) => s + x.rate, 0);
 
 // 出典（ページの下に出す・見張りのページ）。計算の決まり（税抜・端数・月の数え方）は SPU のページ
 export const SPU_SOURCES = [
-  { name: '楽天市場「SPU（スーパーポイントアッププログラム）」', url: SPU_PAGE, checked: '2026-10-23', what: '倍率・上限・条件・計算のしかた' },
+  { name: '楽天市場「SPU（スーパーポイントアッププログラム）」', url: SPU_PAGE, checked: '2026-12-20', what: '倍率・上限・条件・計算のしかた' },
   { name: '楽天銀行「SPU」', url: BANK, checked: '2026-10-23', what: '楽天銀行の条件と上限' },
   { name: '楽天証券「SPU」', url: SEC, checked: '2026-10-23', what: '投資信託・米国株式の条件と上限' },
   { name: '楽天モバイル「キャリア決済のSPU」', url: CARRIER, checked: '2026-10-23', what: 'キャリア決済の条件と上限' },
