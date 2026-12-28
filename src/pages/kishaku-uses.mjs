@@ -5,7 +5,7 @@ import { page, section, faqHtml, faqLd } from '../layout.mjs';
 import { relatedHtml, toolLd, themeOf, memoHtml } from '../parts.mjs';
 import { mixTiles, mixStage } from '../mix.mjs';
 import { boxField } from '../fields.mjs';
-import { volumeText, dilute, ratioFromPercent, capText, mlValue } from '../lib/kishaku.mjs';
+import { volumeText, dilute, ratioFromPercent, capText, mlValue, TSUYU_QUICK_AMOUNTS, TSUYU_QUICK_RATIOS } from '../lib/kishaku.mjs';
 import { fmt, fix } from '../lib/number.mjs';
 import { stair, band, zBox } from '../zukai.mjs';
 import { HYOHAKU_SRC, HYOHAKU_CAP, HYOHAKU_TARGETS, HYOHAKU_CAUTIONS, HYOHAKU_AMOUNT_SOURCES, HYOHAKU_CAUTION_SOURCES, hyohakuAmount } from '../data/hyohakuzai.mjs';
@@ -133,7 +133,20 @@ ${src([
   ['ヤマキ', 'https://www.yamaki.co.jp/faq/02.html'],
   ['キッコーマン', 'https://www.kikkoman.co.jp/homecook/tsushin/0085/'],
 ])}`,
-    )}`,
+    )}
+${section(
+  'quick',
+  'つけつゆの量ごとの、つゆと水',
+  `${printLink('mentsuyu')}<div class="tbl-wrap"><table>
+<thead><tr><th>つけつゆ</th>${TSUYU_QUICK_RATIOS.map((r) => `<th class="num">${r}倍濃縮</th>`).join('')}</tr></thead>
+<tbody>
+${TSUYU_QUICK_AMOUNTS.map((a) => `<tr><td>${volumeText(a)}</td>${TSUYU_QUICK_RATIOS.map((r) => {
+  const d = dilute({ ratio: r, amount: a });
+  return `<td class="num">つゆ${volumeText(d.concentrate)}<br>水${volumeText(d.water)}</td>`;
+}).join('')}</tr>`).join('\n')}
+</tbody>
+</table></div>`,
+)}`,
     faqs: [
       {
         q: '2倍濃縮のめんつゆは、どう薄めますか？',
