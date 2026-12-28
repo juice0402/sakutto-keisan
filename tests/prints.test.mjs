@@ -12,6 +12,8 @@ import { volumeText } from '../src/lib/kishaku.mjs';
 import { hyohakuAmount } from '../src/data/hyohakuzai.mjs';
 import { ENBUN_SPOON_GRAMS } from '../src/lib/enbun.mjs';
 import { KAKE_QUICK, KAKE_TILES } from '../src/lib/kakeritsu.mjs';
+import { TOUYU_QUICK_LPH, TOUYU_QUICK_HOURS } from '../src/lib/touyu.mjs';
+import { TOUYU_HEATERS } from '../src/data/touyu.mjs';
 
 const dir = new URL('../public/print/', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('../src/data/prints.json', import.meta.url), 'utf8'));
@@ -112,3 +114,26 @@ test('掛け率：ページの早見表と同じ上代と5〜8掛け（下代）
   assert.match(html, />1,980円<\/td><td class="num sans r">990<\/td><td class="num sans r">1,188<\/td><td class="num sans r">1,386<\/td><td class="num sans r">1,584</);
   assert.match(html, /5掛けで50％、8掛けで20％です。/);
 });
+
+test('灯油：ページの2つの表と同じ（18Lがもつ日数、ファンヒーターの強・弱）で、値段は入れない', () => {
+  const html = printHtml('touyu');
+  const cells = [...html.matchAll(/<td class="num sans r">([^<]*)/g)].map((m) => m[1]);
+  assert.equal(cells.length, TOUYU_QUICK_LPH.length * TOUYU_QUICK_HOURS.length + TOUYU_HEATERS.length * 2);
+  assert.deepEqual(cells.slice(0, 12), ['45日', '22.5日', '15日', '22.5日', '11.3日', '7.5日', '15日', '7.5日', '5日', '9日', '4.5日', '3日']);
+  assert.match(html, /木造9畳・コンクリート12畳<small>ダイニチ FW-32S6<\/small><\/td><td class="num sans r">0.311L<\/td><td class="num sans r">0.072L</);
+  assert.match(html, /1時間の灯油は、説明書の燃料消費量です。/);
+  assert.match(html, /出典：ダイニチ www\.dainichi-net\.co\.jp\/products\/fanheater\/lineup\/s2025\/<br>www\.dainichi-net\.co\.jp\/products\/fanheater\/lineup\/l2025\/<br>2026年10月21日に確かめた/);
+  assert.doesNotMatch(html, /円/);
+  assert.doesNotMatch(html, /https:\/\/www\.dainichi/);
+});
+
+test('めんつゆ：ページの2つの表と同じ（濃縮ごとの割合、つけつゆの量ごとのつゆと水）', () => {
+  const html = printHtml('mentsuyu');
+  const cells = [...html.matchAll(/<td class="num sans r">([^<]*(?:<br>[^<]*)?)/g)].map((m) => m[1]);
+  assert.equal(cells.length, 3 + 5 * 3);
+  assert.deepEqual(cells.slice(0, 3), ['1：1', '1：2', '1：3']);
+  assert.ok(cells.includes('つゆ133ml<br>水267ml'));
+  assert.match(html, />400ml<\/td><td class="num sans r">つゆ200ml<br>水200ml<\/td><td class="num sans r">つゆ133ml<br>水267ml<\/td><td class="num sans r">つゆ100ml<br>水300ml</);
+  assert.match(html, /割合は「つゆ：水」です。かけつゆや煮物の割合は製品で違うので、ボトルの表示を見てください。/);
+});
+
