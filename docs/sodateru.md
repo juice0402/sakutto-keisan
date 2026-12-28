@@ -436,7 +436,7 @@
 - マージ：する
 - 足した：育てる山の補充（自動・2026-12-04）
 
-### [ ] パーセントの計算のつづけて使う：数と％を割引計算へ
+### [x] パーセントの計算のつづけて使う：数と％を割引計算へ（#253）
 - やること：/percent/ を「つづけて使う」（C-027 案A）にする。答えが出たら、計算カードの中の1つめの行が「割引計算で、200円の15％オフを開く」になり、`/waribiki/#price=200&rate=15`（もとの数を値段、割合を割引の率に）を開く
   - src/tools.mjs の percent に `carry: true`（kishaku・kakeritsu・seisou-jikan と同じ。コメントも同じ形で「つづけて使う（パーセント）」）。next の文は変えない（「その％で、割引後の値段を出す」が答えのないときの文）
   - src/lib/tsuzuki.mjs に `TZ_WARIBIKI = { price: [0, 999999999], rate: [0, 100] }` と `percentTsuzuki({ base, pct })`（`kishakuTsuzuki` と同じ形。text は「で、」＋「200円」（赤ペン）＋「の」＋「15％オフ」（赤ペン）＋「を開く」。数は fmt）。base か pct が範囲の外（0・100％をこえる・小数3けた以上）なら null（理由の文のまま）。tests/tsuzuki.test.mjs に、ふつうの数・pct 0・pct 100・pct 150・小数3けた・base 0 のテスト

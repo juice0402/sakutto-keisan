@@ -3,12 +3,14 @@ import { calcDiscount, compareDiscounts, wariLabel, wariMemoLine } from '../lib/
 import { $, enterToNext, tidyOnBlur, numericOnly } from './ui.mjs';
 import { choiMemo } from './choimemo.mjs';
 import { imgTag } from './share-img.mjs';
-import { waribikiTsuzuki } from '../lib/tsuzuki.mjs';
-import { tzRows } from './tsuzuki.mjs';
+import { waribikiTsuzuki, TZ_WARIBIKI } from '../lib/tsuzuki.mjs';
+import { tzRows, tzTake, tzLater, tzFill } from './tsuzuki.mjs';
 
 const inPrice = $('price');
 const inRate = $('rate');
 const inRate2 = $('rate2');
+// つづけて使う（パーセント・#253）：#price=…&rate=… で開いたら値段と割引の率を受けとり、すぐ # を消す（合わない # は何もしない）
+const wbCarried = tzTake(TZ_WARIBIKI);
 const TILE_PCTS = [10, 20, 30, 40, 50];
 
 // 画面の状態。くらべるときは A・B の値段と割引を持ち、入力欄には「えらんでいるほう」を出す
@@ -251,3 +253,10 @@ inPrice.addEventListener('blur', () => { item().price = inPrice.value; });
 enterToNext([inPrice]); // 元の値段のあとはタイルをえらぶので、キーボードを閉じる
 enterToNext([inRate, inRate2]);
 setMode('off');
+// 引きついだ数字は、手で入れたのと同じに入れる（率が10〜50の付箋の数なら、その付箋に印がつく）
+if (wbCarried) {
+  tzLater(() => {
+    if (wbCarried.price !== undefined) tzFill(inPrice, fmt(wbCarried.price, 2));
+    if (wbCarried.rate !== undefined) tzFill(inRate, String(wbCarried.rate));
+  });
+}

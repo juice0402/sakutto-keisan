@@ -3,6 +3,8 @@ import { percent, wariOf, decimalOf, PERCENT_FIELDS } from '../lib/percent.mjs';
 import { $, enterToNext, numericOnly, tidyOnBlur, focusHints } from './ui.mjs';
 import { choiMemo } from './choimemo.mjs';
 import { imgGrid } from './share-img.mjs';
+import { percentTsuzuki } from '../lib/tsuzuki.mjs';
+import { tzRows } from './tsuzuki.mjs';
 
 // パーセントの計算：もとの数・割合・その数のうち2つから残りの1つ（答えの欄は点線の枠に赤い数字）
 // もとの数が入っていれば、割合かその数のどちらかを答えにする（あとからさわったほうを残す）。もとの数を入れずに割合とその数を入れたときだけ、もとの数を答えにする
@@ -14,6 +16,8 @@ const val = (id) => parseNum($(id).value);
 const NAME = { base: 'もとの数', pct: '割合', part: 'その数' };
 const num = (x) => fmt(x, 4);
 const memo = choiMemo('percent.png');
+// つづけて使う（#253）：答えが出たら、もとの数と割合を割引計算へ（その数は渡さない）。2つめの行（消費税）は理由の文のまま
+const carryPct = (res) => tzRows({ 'tz-waribiki': res && res.ok ? percentTsuzuki({ base: res.base, pct: res.pct }) : null });
 
 function setNote(text = '', error = false) {
   $('r-note').hidden = !text;
@@ -73,6 +77,7 @@ function update() {
   const pct = res.ok ? res.pct : val('pct');
   drawGrid(pct === null || Number.isNaN(pct) ? null : pct);
   memo(null);
+  carryPct(res);
   if (!res.ok) {
     $('r-num').textContent = '？';
     $('r-num').parentElement.classList.remove('is-long');

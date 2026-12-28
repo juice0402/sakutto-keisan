@@ -4,11 +4,12 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { tzHash, tzRead, payPct, waribikiTsuzuki, seisouTsuzuki, kakeTsuzuki, kishakuTsuzuki, touyuTsuzuki, tzWork, TZ_KAKERITSU, TZ_WARIKAN, TZ_MITSU, TZ_RIEKI, TZ_HYOHAKU, TZ_DENKI } from '../src/lib/tsuzuki.mjs';
+import { tzHash, tzRead, payPct, waribikiTsuzuki, seisouTsuzuki, kakeTsuzuki, kishakuTsuzuki, touyuTsuzuki, percentTsuzuki, tzWork, TZ_KAKERITSU, TZ_WARIKAN, TZ_MITSU, TZ_RIEKI, TZ_HYOHAKU, TZ_DENKI, TZ_WARIBIKI } from '../src/lib/tsuzuki.mjs';
 import { SEISOU_WORKS, seisou } from '../src/lib/seisou.mjs';
 import { kakeritsu } from '../src/lib/kakeritsu.mjs';
 import { dilute } from '../src/lib/kishaku.mjs';
 import { touyu } from '../src/lib/touyu.mjs';
+import { percent } from '../src/lib/percent.mjs';
 import { calcDiscount } from '../src/lib/waribiki.mjs';
 import { kakePct } from '../src/lib/kakeritsu.mjs';
 import { toolBySlug } from '../src/tools.mjs';
@@ -177,8 +178,28 @@ test('灯油代 → 電気代の計算：1日に使う時間だけ', () => {
   for (const h of ['#hours=abc', '#hours=0', '#hours=25', '#hours=1.125', '#watt=600', '#hours=8&watt=600']) assert.equal(tzRead(h, TZ_DENKI), null, h);
 });
 
-test('4つのページ：「つぎに」は出さず「つづけて使う」。1つめは数字を受けとる計算、2つめは理由の文のまま', () => {
-  for (const [slug, first, second] of [['seisou-jikan', 'seisou-mitsumori', 'genba'], ['kakeritsu', 'rieki-ritsu', 'waribiki'], ['kishaku', 'hyohakuzai', 'genba'], ['touyu-dai', 'denki-dai', 'ceramic-heater']]) {
+test('パーセントの計算 → 割引計算：もとの数と割合だけ', () => {
+  const r = percent({ base: 200, pct: 15, part: null, out: 'part' });
+  const row = percentTsuzuki({ base: r.base, pct: r.pct });
+  assert.equal(row.hash, '#price=200&rate=15');
+  assert.equal('割引計算' + plain(row.text), '割引計算で、200円の15％オフを開く');
+  assert.deepEqual(row.text[1], ['200円', true]);
+  assert.deepEqual(row.text[3], ['15％オフ', true]);
+  assert.equal(calcDiscount({ price: 200, rate: 15 }).final, 170);
+  assert.equal(plain(percentTsuzuki({ base: 1980, pct: 12.5 }).text), 'で、1,980円の12.5％オフを開く');
+  assert.equal(percentTsuzuki({ base: 200, pct: 100 }).hash, '#price=200&rate=100');
+  assert.equal(percentTsuzuki({ base: 200, pct: 0 }), null);
+  assert.equal(percentTsuzuki({ base: 200, pct: 150 }), null);
+  assert.equal(percentTsuzuki({ base: 3, pct: 33.3333 }), null);
+  assert.equal(percentTsuzuki({ base: 0, pct: 15 }), null);
+  assert.equal(percentTsuzuki({ base: 200, pct: null }), null);
+  assert.deepEqual(tzRead('#price=200&rate=15', TZ_WARIBIKI), { price: 200, rate: 15 });
+  assert.deepEqual(tzRead('#price=200', TZ_WARIBIKI), { price: 200 });
+  for (const h of ['#price=abc', '#price=200&rate=150', '#price=200&rate=0', '#price=200&rate2=10', '#price=200&rate=15&price=300']) assert.equal(tzRead(h, TZ_WARIBIKI), null, h);
+});
+
+test('5つのページ：「つぎに」は出さず「つづけて使う」。1つめは数字を受けとる計算、2つめは理由の文のまま', () => {
+  for (const [slug, first, second] of [['seisou-jikan', 'seisou-mitsumori', 'genba'], ['kakeritsu', 'rieki-ritsu', 'waribiki'], ['kishaku', 'hyohakuzai', 'genba'], ['touyu-dai', 'denki-dai', 'ceramic-heater'], ['percent', 'waribiki', 'shohizei']]) {
     const t = toolBySlug(slug);
     assert.equal(t.carry, true, slug);
     assert.equal(nextHtml(t), '', slug);
@@ -188,5 +209,5 @@ test('4つのページ：「つぎに」は出さず「つづけて使う」。1
   // 受けとる側の行は「つづけて使う」にしない（数字を渡すのは送る側だけ）
   for (const slug of ['seisou-mitsumori', 'rieki-ritsu', 'hyohakuzai', 'denki-dai']) assert.ok(!toolBySlug(slug).carry, slug);
   // 行の文は全角30字まで
-  for (const s of ['清掃の見積もり計算で、床洗浄 99,999㎡の料金を出す', '利益率の計算で、上代99,999円・下代99,999円を開く', '次亜塩素酸ナトリウムの薄め方で、できあがり9.99Lを開く', '電気代の計算で、1日23.75時間を開く']) assert.ok(s.length <= 30, s);
+  for (const s of ['清掃の見積もり計算で、床洗浄 99,999㎡の料金を出す', '利益率の計算で、上代99,999円・下代99,999円を開く', '次亜塩素酸ナトリウムの薄め方で、できあがり9.99Lを開く', '電気代の計算で、1日23.75時間を開く', '割引計算で、999,999,999円の99.99％オフを開く']) assert.ok(s.length <= 30, s);
 });
