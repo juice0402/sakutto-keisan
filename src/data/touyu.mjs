@@ -22,3 +22,5 @@ export const TOUYU_HEATERS = [
   { short: '15畳', model: 'FW-5625L', cond: '木造15畳・コンクリート20畳', max: 0.544, min: 0.12, url: 'https://www.dainichi-net.co.jp/products/fanheater/lineup/l2025/' },
   { short: '17畳', model: 'FW-66L5', cond: '木造17畳・コンクリート23畳', max: 0.642, min: 0.13, url: 'https://www.dainichi-net.co.jp/products/fanheater/lineup/l2025/' },
 ];
+// TOUYU_HEATERS をメーカーのページで確かめた日（上の注記の10/21）。印刷用のPDF（src/prints.mjs）の出典の行に出す
+export const TOUYU_HEATERS_CHECKED = '2026-10-21';

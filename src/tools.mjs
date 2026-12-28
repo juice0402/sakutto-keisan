@@ -465,7 +465,7 @@ export const TOOLS = [
     parent: 'kishaku',
     short: '2倍・3倍・4倍濃縮のつゆと水の量',
     published: true,
-    updated: '2026-10-31',
+    updated: '2026-12-14',
     related: ['kishaku', 'recipe', 'hyohakuzai', 'ekihi'],
     next: [['recipe', '人数を変えたときの、つゆと水の量を出す'], ['kishaku', 'ほかの濃縮の液も、何倍かで薄める']],
   },

@@ -7,6 +7,9 @@ import { formatAmount } from './recipe.mjs';
 /** 薄め方の早見表：できあがりの量ごとの原液の量（希釈率の計算のページと印刷用のPDF。「100倍 1L 何ml」のような検索で来る人が、表を見ればわかるように） */
 export const QUICK_RATIOS = [2, 5, 10, 20, 50, 100, 200, 500, 1000];
 export const QUICK_TOTALS = [500, 1000, 2000];
+/** めんつゆの早見表：つけつゆのできあがりの量（ml）と濃縮の倍率。めんつゆの薄め方のページと印刷用のPDF（src/prints.mjs）の両方で使う */
+export const TSUYU_QUICK_AMOUNTS = [100, 200, 300, 400, 500];
+export const TSUYU_QUICK_RATIOS = [2, 3, 4];
 export const DILUTE_TILES = [2, 3, 5, 10, 50, 100, 1000]; // 「その他」と合わせて4列×2段
 
 /**
