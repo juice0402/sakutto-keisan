@@ -18,6 +18,8 @@ export const TZ_RIEKI = { price: [0, 999999999], cost: [0, 999999999] };
 export const TZ_HYOHAKU = { total: [0, 999999999] };
 // つづけて使う（灯油代・#221）：電気代の計算（1日に使う時間。24時間まで）
 export const TZ_DENKI = { hours: [0, 24] };
+// つづけて使う（パーセント・#253）：割引計算（値段・割引の率。率は100％まで）
+export const TZ_WARIBIKI = { price: [0, 999999999], rate: [0, 100] };
 
 const tzOk = (v, [min, max]) => Number.isFinite(v) && TZ_NUM.test(String(v)) && v > min && v <= max;
 
@@ -120,4 +122,13 @@ export function kishakuTsuzuki({ total }) {
 export function touyuTsuzuki({ hours }) {
   if (!tzOk(hours, TZ_DENKI.hours)) return null;
   return { hash: tzHash({ hours }, TZ_DENKI), text: [['で、1日'], [`${fmt(hours, 2)}時間`, true], ['を開く']] };
+}
+
+/** パーセントの計算の答えから、割引計算の行（もとの数 → 値段・割合 → 割引の率。その数は渡さない。割合が0・100をこえる・小数3けた以上は null） */
+export function percentTsuzuki({ base, pct }) {
+  if (!tzOk(base, TZ_WARIBIKI.price) || !tzOk(pct, TZ_WARIBIKI.rate)) return null;
+  return {
+    hash: tzHash({ price: base, rate: pct }, TZ_WARIBIKI),
+    text: [['で、'], [`${fmt(base)}円`, true], ['の'], [`${fmt(pct)}％オフ`, true], ['を開く']],
+  };
 }

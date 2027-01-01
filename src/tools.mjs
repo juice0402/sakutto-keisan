@@ -132,6 +132,7 @@ export const TOOLS = [
     updated: '2026-10-31',
     related: ['shohizei', 'waribiki', 'waribiki-ritsu', 'rieki-ritsu'],
     next: [['waribiki', 'その％で、割引後の値段を出す'], ['shohizei', 'その値段の税込と税抜を出す']],
+    carry: true, // つづけて使う（パーセント・#253）：1つめの next にもとの数と割合を渡す
   },
   {
     slug: 'nissu',
